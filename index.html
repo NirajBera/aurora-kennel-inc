@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurora Kennel – website, booking, reminders and kennel admin demo</title>
+<meta name="claude:search" content="A working demo for Aurora Kennel, a family-run dog grooming and boarding kennel in south Tulsa since 1990: a playful website with online grooming booking, boarding requests, a new-client request with house rules up front, groom-due and vaccine reminders, a client account and a kennel admin with intake, boarding runs and reminders.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Yellowtail&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical salon software, the kind a front desk uses all day: plain, dense, calm.
+   IDEA: a real SaaS product (Square Appointments, MoeGo), not a designed showcase.
+   PICTURE: the Today schedule table is the picture; the salon's own website appears only inside a browser frame.
+   COLOUR and TYPE: neutral greys, one plum brand colour taken from the salon's lavender; system UI font.
+   LAYOUT: app shell with sidebar, panels with 1px borders, 6–8px corners, tables and badges. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f9,#0e0e11);--panel:light-dark(#ffffff,#17171b);--ink:light-dark(#18181b,#ededf0);--mut:light-dark(#71717a,#9c9ca6);--ln:light-dark(#ebebef,#26262c);--hov:light-dark(#f4f4f6,#202026);--th:light-dark(#fafafb,#1a1a1f);--pri:light-dark(#c8452f,#ff9d87);--priInk:light-dark(#ffffff,#2a0d07);--pribg:light-dark(#fdeee9,#33201b);--ok:light-dark(#0f7a43,#6ee0a3);--okbg:light-dark(#e7f7ee,#122a1d);--warn:light-dark(#94560a,#f4bb62);--warnbg:light-dark(#fff4e0,#2e2412);--bad:light-dark(#c0262d,#ff8c86);--badbg:light-dark(#fdeced,#331a1b);--info:light-dark(#2563c9,#93bbf7);--infobg:light-dark(#ebf2fd,#16233b);--sh:light-dark(0 1px 2px #1018280a,0 1px 2px #0006);--sh2:light-dark(0 18px 40px -16px #5a1d1033,0 18px 40px -16px #000c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"tnum";-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.25;font-weight:600;letter-spacing:-.011em}h1{font-size:24px;letter-spacing:-.02em}h2{font-size:18px}h3{font-size:15px}
+p{margin:0 0 10px}a{color:var(--pri)}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:36px;padding:0 14px;border-radius:9px;box-shadow:var(--sh);transition:background .15s,border-color .15s;border:1px solid var(--ln);background:var(--panel);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--hov)}.btn.p{background:linear-gradient(180deg,light-dark(#db5a42,#ffb3a1),var(--pri));border-color:var(--pri);color:var(--priInk);box-shadow:0 1px 2px #0002,inset 0 1px 0 #ffffff2e}.btn.p:hover{opacity:.9}.btn.sm{min-height:30px;padding:0 11px;font-size:13px;border-radius:8px}
+:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+input,select,textarea{min-height:38px;padding:6px 12px;border:1px solid var(--ln);border-radius:9px;box-shadow:var(--sh);background:var(--panel);width:100%}
+textarea{min-height:64px}
+label.l{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+.mut{color:var(--mut)}.sm{font-size:13px}.n{text-align:right;white-space:nowrap}.nw{white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--hov);color:var(--ink);white-space:nowrap;line-height:20px}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}.badge.info{background:var(--infobg);color:var(--info)}.badge.pri{background:var(--pribg);color:var(--pri)}
+.panel{background:var(--panel);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--sh)}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;padding:14px 16px;border-bottom:1px solid var(--ln)}
+.pb{padding:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{background:var(--th);font-size:12px;font-weight:500;color:var(--mut);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:16px 18px;position:relative;overflow:hidden}.kpi span{font-size:12.5px;color:var(--mut);font-weight:500}.kpi b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;margin-top:4px}
+.tabs2{display:flex;gap:18px;border-bottom:1px solid var(--ln);margin-bottom:12px;overflow-x:auto}
+.tabs2 button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 0;font-weight:500;color:var(--mut);cursor:pointer;white-space:nowrap}
+.tabs2 button.on{color:var(--ink);border-bottom-color:var(--pri)}
+.rw{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid var(--ln)}.rw:last-child{border-bottom:0}
+.empty{padding:14px;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:700px){.kpi b{white-space:normal}.btn{min-height:40px;white-space:normal}input,select,textarea{font-size:16px;min-height:42px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a99cf3"/><stop offset="1" stop-color="#d6409f"/></linearGradient>
+ <symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="url(#lgG)"/><g fill="#fff"><ellipse cx="16" cy="20.5" rx="6.2" ry="5.2"/><ellipse cx="8.4" cy="13.4" rx="2.5" ry="3.1"/><ellipse cx="13.1" cy="9" rx="2.5" ry="3.2"/><ellipse cx="18.9" cy="9" rx="2.5" ry="3.2"/><ellipse cx="23.6" cy="13.4" rx="2.5" ry="3.1"/></g><g fill="none" stroke="#c8452f" stroke-width="1.4" stroke-linecap="round"><path d="M13.6 19.6l6.4 3.2M13.6 22.8l6.4-3.2"/><circle cx="12.4" cy="19" r="1.2"/><circle cx="12.4" cy="23.4" r="1.2"/></g></symbol>
+ <symbol id="i-cal" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4"/></g></symbol>
+ <symbol id="i-users" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><path d="M2.5 17c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M13.5 4.2a3 3 0 010 5.6M15.5 12.8c1 .6 1.7 2 2 4.2"/></g></symbol>
+ <symbol id="i-pay" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="5" width="15" height="10" rx="2"/><path d="M2.5 8.5h15M6 12h3"/></g></symbol>
+ <symbol id="i-msg" viewBox="0 0 20 20"><path d="M3.5 5.5a2 2 0 012-2h9a2 2 0 012 2v6a2 2 0 01-2 2H9l-3.5 3v-3h0a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="i-star" viewBox="0 0 20 20"><path d="M10 2.8l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5L2.8 8l5-.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 20 20"><path d="M11 2.5L4.5 11h5l-1 6.5 6.5-8.5h-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="i-search" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></g></symbol>
+ <symbol id="i-check" viewBox="0 0 20 20"><path d="M5 10.5l3.2 3L15 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<style>
+.demo{position:sticky;top:0;z-index:50;background:light-dark(#ffffffd9,#17171bd9);backdrop-filter:saturate(1.6) blur(12px);-webkit-backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--ln)}
+.demo .in{display:flex;align-items:center;gap:10px 18px;padding:10px 18px;flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}.lg svg{width:34px;height:34px;flex:none}.lg b{font-weight:700;font-size:15px;letter-spacing:-.015em;line-height:1.1;white-space:nowrap}.lg small{display:block;font-size:11.5px;color:var(--mut);font-weight:500}
+.demo nav{display:flex;gap:2px;overflow-x:auto;flex:0 1 auto;margin:0 auto;padding:3px;background:var(--hov);border:1px solid var(--ln);border-radius:11px;scrollbar-width:none}
+.demo nav a{flex:none;padding:6px 13px;border-radius:8px;color:var(--mut);text-decoration:none;white-space:nowrap;font-weight:500;font-size:13.5px}
+.demo nav a:hover{color:var(--ink)}.demo nav a.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #0000001f}
+@media(max-width:900px){.demo nav{order:3;flex-basis:100%;margin:0}}
+@media(max-width:600px){.demo{position:static}}
+</style>
+<div class="demo"><div class="in"><a class="lg" href="#site"><svg aria-hidden="true"><use href="#logo"/></svg><span><b>Aurora Kennel</b><small>South Tulsa · since 1968</small></span></a>
+ <nav id="tabs"><a href="#site" data-v="site">Website</a><a href="#book" data-v="book">Booking page</a><a href="#portal" data-v="portal">Client portal</a><a href="#admin" data-v="admin">Kennel admin</a><a href="#research" data-v="research">Research</a></nav>
+ <button class="btn p sm" id="tourBtn">Guided tour</button></div></div>
+
+<!-- ADMIN -->
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.side{background:var(--panel);border-right:1px solid var(--ln);padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 6px 14px}
+.logo{flex:none;width:34px;height:34px}
+.brand{padding:2px 10px 14px}.brand b{display:block;font-size:13px;line-height:1.3}.brand span{font-size:11.5px;color:var(--mut)}
+.side button{min-height:38px;display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:9px;padding:0 10px;color:var(--mut);font-weight:500;cursor:pointer;text-align:left}
+.side button svg{width:17px;height:17px;flex:none}
+.side button:hover{background:var(--hov);color:var(--ink)}.side button.on{background:var(--pribg);color:var(--pri)}
+.side .ct{margin-left:auto;font-size:11px;font-weight:600;background:var(--pri);color:var(--priInk);border-radius:9px;padding:0 6px;line-height:18px}
+.side .me{margin-top:auto;display:flex;gap:8px;align-items:center;padding:10px 6px 0;border-top:1px solid var(--ln);font-size:13px}
+.av{flex:none;width:28px;height:28px;border-radius:50%;background:var(--hov);display:grid;place-items:center;font-size:11px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:22px 26px 6px}
+.top .sr{position:relative;width:240px}.top .sr svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--mut)}.top .sr input{padding-left:30px}
+.work{padding:16px 26px 60px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.stackp{display:grid;gap:16px}
+.prep{display:flex;gap:4px;flex-wrap:wrap}
+.sw{flex:none;width:36px;height:20px;border-radius:10px;border:0;background:var(--ln);position:relative;cursor:pointer;margin-top:2px}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--pri)}.sw.on::after{left:19px}
+.bars div{display:grid;grid-template-columns:22px minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:13px;padding:3px 0}
+.bars i{display:block;height:8px;border-radius:2px;background:var(--pri)}.bars i.lo{background:var(--bad)}
+.reply{margin-top:8px;padding:8px 10px;background:var(--hov);border-radius:6px;font-size:13px}
+@media(max-width:1180px){.split{grid-template-columns:1fr}}
+@media(max-width:820px){.app{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);padding:6px}.side button{flex:none}.brand,.side .me{display:none}.top .sr{width:100%}}
+</style>
+<section class="view" id="v-admin"><div class="app"><aside class="side" id="side"></aside><main><div class="top" id="top"></div><div class="work" id="work"></div></main></div></section>
+
+<!-- WEBSITE -->
+<style>
+/* Website: WAGS & WHEELS look on the Aurora Kennel layout. Cream paper, candy pink / lilac / butter / sky blocks,
+   chunky outlined letters with a hard black shadow, a script second word, wavy edges, dogs as white-bordered stickers. */
+#v-site{--cr:#fff5ea;--ink:#17131c;--pk:#f7a9e2;--pk2:#d6409f;--pkl:#fde0f4;--lil:#a99cf3;--lill:#e3ddfc;--yl:#f5c451;--yll:#fdeab4;--sky:#8fd0ea;--skyl:#d4eef9;--mut:#5d5668;--wv:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'><path d='M0 22 Q25 2 50 22 T100 22 V40 H0Z'/></svg>");background:var(--cr);color:var(--ink);font:16px/1.7 "DM Sans",system-ui,sans-serif;overflow:hidden;color-scheme:light}
+#v-site .w{max-width:1200px;margin:0 auto;padding-left:40px;padding-right:40px;position:relative}
+#v-site button,#v-site input,#v-site select{font-family:"DM Sans",system-ui,sans-serif}
+.chunk{font-family:"Lilita One","Arial Rounded MT Bold","Arial Black",system-ui,sans-serif;font-weight:400;letter-spacing:.01em;line-height:.98;color:var(--c,var(--cr));-webkit-text-stroke:.06em var(--ink);paint-order:stroke fill;text-shadow:.07em .08em 0 var(--ink)}
+.scr{font-family:"Yellowtail","Brush Script MT",cursive;font-weight:400;letter-spacing:0;line-height:1;text-transform:none}
+.chunk [style*="--c"]{color:var(--c)}
+.h2w{text-align:center;margin:0 0 50px}
+.h2w h2{font-size:clamp(44px,5.8vw,76px);margin:0}
+.h2w .scr{display:block;font-size:clamp(34px,4vw,52px);color:var(--pk2);margin:-6px 0 0;transform:rotate(-3deg)}
+.h2w p{max-width:34em;margin:14px auto 0;color:var(--mut)}
+/* buttons: pill with black border and hard shadow */
+.b2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:99px;background:var(--pk);color:var(--ink);border:2.5px solid var(--ink);font:800 15px "DM Sans",system-ui,sans-serif;cursor:pointer;text-decoration:none;box-shadow:4px 5px 0 var(--ink);transition:transform .18s,box-shadow .18s;white-space:nowrap}
+.b2:hover{transform:translate(-2px,-2px);box-shadow:6px 7px 0 var(--ink)}.b2:active{transform:translate(3px,4px);box-shadow:1px 1px 0 var(--ink)}
+.b2.y{background:var(--yl)}.b2.l{background:var(--lil)}.b2.s{background:var(--sky)}.b2.k{background:var(--ink);color:var(--cr);box-shadow:4px 5px 0 var(--pk2)}
+.b2.o{background:transparent;color:var(--cr);border-color:var(--cr);box-shadow:4px 5px 0 var(--pk)}
+.b2 svg{width:18px;height:18px}
+.lnk{font-weight:800;font-size:14px;color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;background:none;border:0;cursor:pointer;padding:0}
+/* wave edges */
+.wv{display:block;height:40px;background:var(--wc,var(--cr));-webkit-mask:var(--wv) 0 0/120px 100% repeat-x;mask:var(--wv) 0 0/120px 100% repeat-x;margin-top:-39px;position:relative;z-index:2}
+.wv.dn{transform:scaleY(-1);margin-top:0;margin-bottom:-39px}
+/* announcement + nav */
+.annc{background:var(--ink);color:var(--cr);text-align:center;font-size:13.5px;padding:9px 16px;position:relative;z-index:6}.annc a{color:var(--yl);margin-left:10px;font-weight:800}.annc.alert{background:var(--pk2)}
+.snav2{display:flex;align-items:center;gap:26px;padding:18px 0;position:relative;z-index:5}
+.alogo{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;line-height:1;flex:none}
+.alogo .aw{font-family:"Lilita One","Arial Black",sans-serif;font-size:31px;letter-spacing:.01em;display:flex}
+.alogo .aw b{font-weight:400;color:var(--c);-webkit-text-stroke:2.4px var(--ink);paint-order:stroke fill;text-shadow:2px 3px 0 var(--ink)}
+.alogo .scr{font-size:24px;color:var(--ink);margin:-7px 0 0 34px;transform:rotate(-4deg)}
+.snav2 nav{display:flex;gap:26px;margin:0 auto;font-size:15px;font-weight:600}
+.snav2 nav a{color:var(--ink);text-decoration:none;position:relative;white-space:nowrap}.snav2 nav a::after{content:"";position:absolute;left:50%;right:50%;bottom:-7px;height:4px;border-radius:4px;background:var(--pk);transition:.25s}.snav2 nav a:hover::after{left:0;right:0}
+.callbtn{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--ink);text-decoration:none;padding:0 16px;min-height:46px;border-radius:99px;background:#fff;border:2.5px solid var(--ink);white-space:nowrap}
+.callbtn svg{width:16px;height:16px}
+.snav2 .b2{min-height:46px;padding:0 22px;box-shadow:3px 4px 0 var(--ink)}
+.mbtn{display:none;width:48px;height:48px;border-radius:50%;border:2.5px solid var(--ink);background:var(--yl);cursor:pointer;position:relative;flex:none}
+.mbtn i,.mbtn i::before,.mbtn i::after{position:absolute;left:12px;width:19px;height:2.5px;border-radius:2px;background:var(--ink);content:"";transition:.3s}.mbtn i{top:21px}.mbtn i::before{left:0;top:-6px}.mbtn i::after{left:0;top:6px}
+.snav2.open .mbtn i{background:transparent}.snav2.open .mbtn i::before{top:0;transform:rotate(45deg)}.snav2.open .mbtn i::after{top:0;transform:rotate(-45deg)}
+/* hero */
+.heroA{background:var(--ink);color:var(--cr);position:relative;padding:70px 0 120px}
+.heroA::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 20%,#ffffff10 0 2px,transparent 3px) 0 0/34px 34px;pointer-events:none}
+.hgrid{display:grid;grid-template-columns:1.12fr .88fr;gap:40px;align-items:center}
+.heroA h1{margin:0 0 24px;font-size:clamp(54px,7vw,100px);-webkit-text-stroke:0;text-shadow:.05em .06em 0 var(--pk2)}.heroA h1 .nw{white-space:nowrap}
+.heroA h1 .ln{display:block}
+.heroA h1 .scr{display:block;font-size:.8em;color:var(--pk);-webkit-text-stroke:0;text-shadow:none;margin:-.06em 0 .02em .1em;transform:rotate(-4deg);transform-origin:left}
+.heroA p.lead{font-size:18px;color:#e9e1ee;max-width:31em;margin:0 0 30px}
+.heroA .cta{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.gpill{display:inline-flex;align-items:center;gap:12px;margin-top:34px;background:#ffffff12;border:1.5px solid #ffffff2e;border-radius:99px;padding:8px 18px 8px 8px;font-size:14px}
+.gpill i{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center}.gpill i svg{width:20px;height:20px}
+.gpill b{font-size:17px}.gpill .st{color:var(--yl);letter-spacing:2px}
+.hart{position:relative;height:540px}
+.hart>*{position:absolute}
+.blob1{right:10px;top:40px;width:370px;height:370px;background:var(--yl);border-radius:56% 44% 52% 48%/48% 54% 46% 52%;border:3px solid var(--cr)}
+.blob2{left:0;bottom:30px;width:200px;height:200px;background:var(--lil);border-radius:50%;border:3px solid var(--cr)}
+.blob3{right:-30px;bottom:10px;width:120px;height:120px;background:var(--sky);border-radius:42% 58% 50% 50%;border:3px solid var(--cr)}
+.stk{filter:drop-shadow(6px 8px 0 #0006)}
+.hart .s1{right:40px;top:10px;width:330px}
+.hart .s2{left:10px;bottom:20px;width:200px;transform:rotate(-8deg)}
+.seal{right:300px;top:0;width:132px;height:132px}
+.seal svg{width:100%;height:100%;overflow:visible}
+.seal .ring{animation:spin2 18s linear infinite;transform-origin:66px 66px}
+.spark{color:var(--yl)}.spark svg{width:100%;height:100%}
+.hart .sp1{right:8px;top:0;width:38px;height:38px}.hart .sp2{left:200px;bottom:250px;width:26px;height:26px;color:var(--pk)}.hart .sp3{right:200px;bottom:30px;width:30px;height:30px;color:var(--sky)}
+/* ticker */
+.band2{background:var(--yl);overflow:hidden;border-block:3px solid var(--ink);position:relative;z-index:3}
+.btrack{display:flex;align-items:center;gap:40px;width:max-content;padding:16px 0;animation:mq2 34s linear infinite}
+.btrack span{display:flex;align-items:center;gap:14px;font:400 26px "Lilita One","Arial Black",sans-serif;white-space:nowrap}
+.btrack svg{width:26px;height:26px;color:var(--pk2)}
+.band2:hover .btrack{animation-play-state:paused}
+@keyframes mq2{to{transform:translateX(-50%)}}
+/* about */
+.aboutA{display:grid;grid-template-columns:1fr 1.05fr;gap:60px;align-items:center;padding:110px 0 100px}
+.ab-art{position:relative;height:500px}
+.ab-art>*{position:absolute}
+.fr{border:3px solid var(--ink);overflow:hidden;box-shadow:7px 8px 0 var(--ink)}
+.fr img{width:100%;height:100%;object-fit:cover;display:block}
+.fa{left:0;top:30px;width:250px;height:300px;border-radius:140px 140px 24px 24px;background:var(--sky)}
+.fb{left:220px;top:180px;width:240px;height:240px;border-radius:50%;background:var(--pk)}
+.fc{left:30px;top:350px;width:150px;height:130px;border-radius:24px;background:var(--lil);transform:rotate(-6deg)}
+.tag{background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:12px 16px;box-shadow:4px 5px 0 var(--ink);font-size:13px;line-height:1.35}
+.tag b{display:block;font:400 26px "Lilita One",sans-serif}
+.t1{left:300px;top:40px;transform:rotate(4deg);background:var(--yl)}
+.aboutA h2{font-size:clamp(42px,4.8vw,64px);margin:0}
+.aboutA .scr.sub{display:block;font-size:40px;color:var(--pk2);margin:0 0 18px;transform:rotate(-3deg);transform-origin:left}
+.aboutA p{color:var(--mut);margin:0 0 16px}
+.tline{display:grid;gap:12px;margin:26px 0 0}
+.tline div{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;background:#fff;border:2.5px solid var(--ink);border-radius:20px;padding:12px 16px}
+.tline b{font:400 30px "Lilita One",sans-serif;text-align:center;border-radius:14px;padding:6px 0;border:2px solid var(--ink)}
+.tline span{font-size:14.5px;line-height:1.5}
+/* services */
+.svcA{padding:30px 0 120px}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:90px}
+.svc{border:3px solid var(--ink);border-radius:30px;padding:120px 26px 26px;position:relative;display:flex;flex-direction:column;box-shadow:7px 8px 0 var(--ink);transition:transform .3s,box-shadow .3s}
+.svc:hover{transform:translate(-3px,-5px) rotate(-.6deg);box-shadow:10px 13px 0 var(--ink)}
+.svc .stk{position:absolute;left:50%;top:-80px;height:190px;width:auto;transform:translateX(-50%) rotate(-4deg);transition:transform .35s}
+.svc:hover .stk{transform:translateX(-50%) rotate(3deg) scale(1.05)}
+.svc h3{font:400 32px/1 "Lilita One",sans-serif;margin:0 0 10px}
+.svc p{font-size:15px;margin:0 0 20px;flex:1}
+.svc .pr{display:flex;justify-content:space-between;align-items:center;border-top:2.5px dashed var(--ink);padding-top:16px}
+.svc .pr b{font:400 30px "Lilita One",sans-serif}
+.svc .b2{min-height:44px;padding:0 18px;font-size:14px;box-shadow:3px 4px 0 var(--ink);background:#fff}
+.c-pk{background:var(--pk)}.c-lil{background:var(--lil)}.c-sky{background:var(--sky)}.c-yl{background:var(--yl)}
+.svnote{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:44px;font-size:15px}
+.svnote span{background:#fff;border:2px solid var(--ink);border-radius:99px;padding:8px 16px;font-weight:600}
+/* next openings */
+.openA{padding:0 0 110px}
+.sgrid{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:stretch}
+.sbox{border:3px solid var(--ink);border-radius:32px;padding:40px;position:relative;overflow:hidden}
+.sbox.big{background:var(--ink);color:var(--cr);box-shadow:7px 8px 0 var(--pk2)}
+.sbox.big h2{font-size:clamp(42px,4.6vw,62px);margin:0 0 6px;--c:var(--yl);-webkit-text-stroke:0;text-shadow:4px 5px 0 var(--pk2)}
+.sbox.big p{color:#ddd3e3;margin:0}
+.opens2{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 12px}
+.opens2 button{background:var(--cr);color:var(--ink);border:2.5px solid var(--cr);border-radius:99px;padding:11px 18px;font-weight:800;cursor:pointer;font-size:14.5px;transition:.2s}
+.opens2 button:hover{background:var(--pk);border-color:var(--pk);transform:translateY(-2px)}
+.steps3{display:grid;gap:16px}
+.steps3>div{background:#fff;border:3px solid var(--ink);border-radius:24px;padding:20px 22px;display:grid;grid-template-columns:62px 1fr;gap:18px;align-items:center}
+.steps3 b.n{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:400 32px "Lilita One",sans-serif;border:2.5px solid var(--ink)}
+.steps3 h3{margin:0 0 2px;font-size:18px}.steps3 p{margin:0;font-size:14.5px;color:var(--mut)}
+/* door to door */
+.vanA{padding:0 0 110px}
+.vbox{background:var(--sky);border:3px solid var(--ink);border-radius:34px;padding:46px;display:grid;grid-template-columns:1fr 1.1fr;gap:44px;align-items:center;box-shadow:8px 9px 0 var(--ink);position:relative}
+.vbox h2{font-size:clamp(42px,4.8vw,66px);margin:0;--c:var(--cr)}
+.vbox .scr.sub{display:block;font-size:40px;color:var(--pk2);margin:-2px 0 16px;transform:rotate(-3deg);transform-origin:left}
+.vbox p{margin:0 0 18px}
+.vanart{position:relative;height:170px;margin:26px 0 0}
+.vanart svg.van{position:absolute;left:0;bottom:0;width:330px;max-width:100%;animation:drive 3.2s ease-in-out infinite}
+@keyframes drive{50%{translate:10px -3px}}
+.vanart .road{position:absolute;left:-46px;right:-20px;bottom:-6px;height:6px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--ink) 0 34px,transparent 34px 54px)}
+.vopts{display:grid;gap:14px}
+.vopt{background:#fff;border:2.5px solid var(--ink);border-radius:22px;padding:16px 18px;display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;box-shadow:4px 5px 0 var(--ink)}
+.vopt i{width:52px;height:52px;border-radius:16px;border:2px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:24px}
+.vopt h3{margin:0;font-size:17px}.vopt p{margin:0;font-size:13.5px;color:var(--mut)}
+.vopt b{font:400 28px "Lilita One",sans-serif}
+.varea{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}.varea span{background:#fff;border:2px solid var(--ink);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
+@media(max-width:1060px){.vbox{grid-template-columns:1fr;text-align:center}.vbox .scr.sub{transform-origin:center}.vanart{max-width:340px;margin:10px auto 0}.varea{justify-content:center}.vopts{text-align:left}}
+@media(max-width:600px){.vbox{padding:28px 18px;border-radius:26px}.vbox .scr.sub{font-size:32px}.vanart{height:180px}.vanart svg.van{width:260px;left:50%;margin-left:-130px}.vopt{grid-template-columns:44px 1fr auto;gap:12px;padding:14px}.vopt i{width:44px;height:44px;font-size:20px}.vopt b{font-size:22px}.vanart .road{left:0;right:0}.vanart{height:150px}}
+/* boarding */
+.boardA{background:var(--lil);position:relative;padding:110px 0 120px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.boardA h2{font-size:clamp(44px,5vw,70px);margin:0;--c:var(--cr)}
+.boardA .scr.sub{display:block;font-size:42px;color:var(--ink);margin:-2px 0 18px;transform:rotate(-3deg);transform-origin:left}
+.boardA p{margin:0 0 18px}
+.ticks{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:10px}
+.ticks li{display:flex;gap:12px;align-items:flex-start;font-weight:600}
+.ticks li i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--yl);border:2px solid var(--ink);display:grid;place-items:center;margin-top:1px}.ticks li i svg{width:14px;height:14px}
+.fcard{background:var(--cr);border:3px solid var(--ink);border-radius:30px;padding:32px;box-shadow:8px 9px 0 var(--ink);position:relative}
+.fcard h3{font:400 30px/1 "Lilita One",sans-serif;margin:0 0 6px}
+.fcard .mut2{color:var(--mut);font-size:14px;margin:0 0 18px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fl label{display:block;font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 7px}
+.fl input,.fl select{width:100%;min-height:50px;border-radius:16px;border:2.5px solid var(--ink);background:#fff;padding:0 16px;font:500 15px "DM Sans",system-ui,sans-serif;color:var(--ink)}
+.fl input:focus,.fl select:focus{outline:none;box-shadow:0 0 0 4px var(--pk)}
+#v-site .fl .fs{width:100%}
+#v-site .fl .fs-btn{min-height:50px;border-radius:16px;border:2.5px solid var(--ink);box-shadow:none;background:#fff}
+.fcard .full{grid-column:1/-1}
+.bout{margin-top:18px;background:var(--yll);border:2.5px solid var(--ink);border-radius:20px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bout b{font:400 30px "Lilita One",sans-serif}
+.bout span{font-size:13.5px}
+.fmsg{margin-top:14px;font-weight:700;font-size:14.5px;min-height:1px}
+.fmsg.ok{background:#d9f5e6;border:2px solid #1d7a4c;border-radius:16px;padding:12px 16px}
+.fmsg.er{color:#c42a5a}
+.stamp{position:absolute;right:-26px;top:-46px;width:118px;height:118px}
+/* new clients */
+.newA{padding:110px 0 100px}
+.ngrid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.rule{border:3px solid var(--ink);border-radius:26px;padding:22px;position:relative;box-shadow:5px 6px 0 var(--ink)}
+.rule .n{position:absolute;right:16px;top:12px;font:400 44px "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.rule h3{font:400 22px/1.05 "Lilita One",sans-serif;margin:0 0 8px;padding-right:44px}
+.rule p{margin:0;font-size:14px;line-height:1.55}
+.rule:nth-child(1){background:var(--pk)}.rule:nth-child(2){background:var(--yl)}.rule:nth-child(3){background:var(--sky)}.rule:nth-child(4){background:var(--lil)}
+.why2{margin:22px 0 0;background:#fff;border:2.5px dashed var(--ink);border-radius:22px;padding:16px 20px;font-size:14.5px}
+.chk2{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;cursor:pointer;margin-top:14px}
+.chk2 input{width:22px;height:22px;accent-color:var(--pk2);flex:none;margin-top:2px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{border:2.5px solid var(--ink);background:#fff;border-radius:99px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--cr)}
+/* estimator */
+.est2{background:var(--pkl);padding:110px 0}
+.ebox{background:#fff;border:3px solid var(--ink);border-radius:32px;padding:44px 48px;display:grid;grid-template-columns:1.3fr 1fr;gap:48px;box-shadow:8px 9px 0 var(--ink)}
+.ebox .lbl{font:800 12.5px "DM Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:24px 0 12px}.ebox .lbl:first-child{margin-top:0}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pills button{border:2.5px solid var(--ink);background:var(--cr);border-radius:99px;padding:10px 16px;font:700 14px/1.1 "DM Sans",system-ui,sans-serif;color:var(--ink);cursor:pointer;transition:.15s}
+.pills button:hover{background:var(--yll)}
+.pills button.on{background:var(--ink);color:var(--cr)}
+.eout{background:var(--yl);border:3px solid var(--ink);border-radius:26px;padding:30px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden}
+.eout b{font:400 92px/1 "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 6px 0 var(--ink);position:relative}
+.eout p{position:relative;margin:10px 0 22px;font-size:14.5px}
+.eout .stk{position:absolute;right:-18px;bottom:-26px;width:110px;transform:rotate(10deg);opacity:.95}
+/* ready + queue */
+.look2{padding:110px 0 100px}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.lbox{border:3px solid var(--ink);border-radius:30px;padding:34px;background:var(--sky);box-shadow:6px 7px 0 var(--ink)}
+.lbox.pk{background:var(--pk)}
+.lbox h3{font:400 40px/1 "Lilita One",sans-serif;margin:0 0 8px}
+.lbox form{display:flex;gap:10px;margin:18px 0}
+.lbox input{flex:1;min-width:0;min-height:52px;border-radius:99px;border:2.5px solid var(--ink);padding:0 20px;font:500 15px "DM Sans",system-ui,sans-serif;background:#fff;color:var(--ink)}
+.lbox input:focus{outline:none;box-shadow:0 0 0 4px var(--yl)}
+#lookR .r{display:flex;justify-content:space-between;padding:8px 0;border-bottom:2px dashed #17131c40;font-size:15px}
+.qrow{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:9px 14px;margin-bottom:8px;font-size:14.5px}
+.qrow .n{width:30px;height:30px;border-radius:50%;background:var(--yl);border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:13px}
+.qrow .st{color:var(--mut);font-size:12.5px;margin-left:6px}
+.qrow.you{background:var(--ink);color:#fff}.qrow.you .st{color:#d8cfe0}.qrow.you .n{background:var(--pk)}
+/* reminders */
+.remA{background:var(--ink);color:var(--cr);padding:120px 0 130px;position:relative}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.remA h2{font-size:clamp(44px,5vw,70px);margin:0;--c:var(--pk);-webkit-text-stroke:0;text-shadow:5px 6px 0 var(--lil)}
+.remA .scr.sub{display:block;font-size:44px;color:var(--yl);margin:0 0 20px;transform:rotate(-3deg);transform-origin:left}
+.remA p{color:#ddd3e3}
+.rlist{display:grid;gap:12px;margin:24px 0 30px}
+.rlist div{display:flex;gap:14px;align-items:center;font-weight:600}
+.rlist i{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;border:2px solid var(--cr);font-style:normal;font-size:20px}
+.phone{width:320px;margin:0 auto;background:var(--cr);color:var(--ink);border:4px solid var(--cr);border-radius:44px;padding:18px 16px 26px;box-shadow:10px 12px 0 var(--pk2);position:relative}
+.phone .ph-top{display:flex;align-items:center;gap:10px;padding:6px 6px 14px;border-bottom:2px solid #17131c1a;margin-bottom:14px}
+.phone .ph-top i{width:38px;height:38px;border-radius:50%;background:var(--yl);border:2px solid var(--ink);display:grid;place-items:center;font:400 18px "Lilita One",sans-serif;font-style:normal}
+.phone .ph-top b{display:block;font-size:14px;line-height:1.2}.phone .ph-top span{font-size:11.5px;color:var(--mut)}
+.bub{background:#fff;border:2px solid var(--ink);border-radius:20px 20px 20px 6px;padding:11px 14px;font-size:13.5px;line-height:1.45;margin-bottom:12px;opacity:0;transform:translateY(14px) scale(.96);transition:opacity .5s,transform .5s cubic-bezier(.3,1.5,.5,1)}
+.bub.in{opacity:1;transform:none}
+.bub small{display:block;color:var(--mut);font-size:11px;margin-top:4px}
+.bub.me{background:var(--pk);border-radius:20px 20px 6px 20px;margin-left:50px}
+.bub .bb{display:table;margin-top:8px;background:var(--ink);color:var(--cr);border-radius:99px;padding:5px 12px;font-weight:800;font-size:12px}
+/* reviews */
+.revs2{padding:120px 0 60px}
+.rtrack{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:60px 0 30px}
+.rc{width:330px;border:3px solid var(--ink);border-radius:28px;padding:84px 26px 26px;position:relative;box-shadow:6px 7px 0 var(--ink);transition:transform .35s}
+.rc:nth-child(1){transform:rotate(-3deg)}.rc:nth-child(3){transform:rotate(3deg)}
+.rc:hover{transform:rotate(0) translateY(-6px)}
+.rc .stk{position:absolute;left:22px;top:-64px;height:130px}
+.rc h3{font:400 28px/1 "Lilita One",sans-serif;margin:6px 0 10px}
+.rc p{font-size:14.5px;line-height:1.6;margin:0}
+.rc .st{position:absolute;right:22px;top:22px;letter-spacing:2px;font-size:17px;color:var(--ink)}
+.rnote{text-align:center;font-size:13px;color:var(--mut)}
+.rsum{display:flex;justify-content:center;gap:44px;align-items:center;flex-wrap:wrap;margin-top:40px}
+.rsum .big{font:400 110px/1 "Lilita One",sans-serif;color:var(--yl);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:6px 7px 0 var(--ink)}
+#rbars{width:290px;display:grid;gap:7px;font-size:13px;font-weight:700}
+#rbars div{display:grid;grid-template-columns:28px 1fr 30px;gap:8px;align-items:center}
+#rbars i{display:block;height:12px;border-radius:99px;background:var(--pk2);border:1.5px solid var(--ink);min-width:6px}
+/* visit */
+.visit2{padding:90px 0 110px}
+.vgrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.vb{border:3px solid var(--ink);border-radius:28px;padding:28px;background:#fff;box-shadow:5px 6px 0 var(--ink)}
+.vb:nth-child(1){background:var(--yll)}.vb:nth-child(3){background:var(--skyl)}
+.vb h3{font:400 28px/1 "Lilita One",sans-serif;margin:0 0 14px}
+.vb p{margin:0 0 12px;font-size:15px}
+#hours div{display:flex;justify-content:space-between;padding:3px 0;font-size:14.5px}#hours .today{font-weight:800;color:var(--pk2)}
+.foot2{background:var(--ink);color:#ddd3e3;padding:60px 0 34px;position:relative}
+.foot2 .g{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
+.foot2 .alogo .scr{color:var(--cr)}
+.foot2 p{font-size:14.5px;max-width:26em;margin-top:20px}.foot2 .alogo .aw b{text-shadow:2px 3px 0 #d6409f}
+.foot2 h4{font:400 22px "Lilita One",sans-serif;color:var(--yl);margin:0 0 12px}
+.foot2 a:not(.alogo){color:#ddd3e3;text-decoration:none;display:block;padding:3px 0;font-size:14.5px}.foot2 a:not(.alogo):hover{color:#fff}
+.foot2 .copy{margin-top:40px;padding-top:20px;border-top:1px solid #ffffff22;font-size:12.5px;color:#a69eb0;text-align:center}
+.mbar{display:none}
+/* motion */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.bob{animation:bob 5s ease-in-out infinite}.bob2{animation:bob 6s ease-in-out 1s infinite}@keyframes bob{50%{translate:0 -12px}}
+.wig{animation:wig 4s ease-in-out infinite}@keyframes wig{50%{rotate:8deg}}
+.spinr{animation:spin2 16s linear infinite}@keyframes spin2{to{transform:rotate(360deg)}}
+.heroA h1 .ln{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}.heroA h1 .scr{animation:rise .8s .15s cubic-bezier(.2,.8,.2,1) both}.heroA h1 .ln+.scr+.ln{animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+.hart .s1{animation:pop .9s .2s cubic-bezier(.3,1.5,.5,1) both}@keyframes pop{from{opacity:0;scale:.6}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.btrack,.bob,.bob2,.wig,.spinr,.seal .ring,.heroA h1 *,.hart .s1{animation:none}.bub{opacity:1;transform:none}}
+/* tablet */
+@media(max-width:1180px){.snav2 nav{gap:18px;font-size:14px}.callbtn span{display:none}.callbtn{padding:0 13px}}
+@media(max-width:1060px){
+ .snav2 nav{display:none;position:absolute;top:88px;left:0;right:0;flex-direction:column;gap:0;background:#fff;border:3px solid var(--ink);border-radius:26px;padding:10px;box-shadow:6px 7px 0 var(--ink);z-index:20;font-size:16px}
+ .snav2.open nav{display:flex}.snav2 nav a{padding:14px 18px;border-radius:16px}.snav2 nav a:hover{background:var(--pkl)}.snav2 nav a::after{display:none}
+ .snav2 .callbtn{margin-left:auto}.mbtn{display:block}
+ .hgrid{grid-template-columns:1fr;text-align:center}.heroA p.lead{margin-left:auto;margin-right:auto}.heroA .cta{justify-content:center}.heroA h1 .scr{transform-origin:center;margin-left:0}
+ .hart{height:460px;max-width:560px;width:100%;margin:10px auto 0}.hart .s1{right:70px}.seal{right:auto;left:20px;top:20px}
+ .aboutA{grid-template-columns:1fr;gap:30px;padding:90px 0 70px}.ab-art{max-width:480px;width:100%;margin:0 auto}
+ .aboutA .txt{text-align:center}.aboutA .scr.sub{transform-origin:center}.tline{text-align:left}
+ .cards3{grid-template-columns:1fr 1fr;row-gap:110px}.cards3>:last-child{grid-column:1/-1;max-width:calc(50% - 13px);justify-self:center;width:100%}
+ .sgrid,.lgrid,.bgrid,.ngrid,.rgrid{grid-template-columns:1fr}.ebox{grid-template-columns:1fr;gap:30px}
+ .boardA .txt,.remA .txt{text-align:center}.boardA .scr.sub,.remA .scr.sub{transform-origin:center}.ticks,.rlist{max-width:440px;margin-left:auto;margin-right:auto;text-align:left}
+ .fcard{max-width:620px;width:100%;margin:0 auto}
+ .rtrack{row-gap:96px} .vgrid2{grid-template-columns:1fr 1fr}.vgrid2>:first-child{grid-column:1/-1}
+ .foot2 .g{grid-template-columns:1fr 1fr}.foot2 .g>:first-child{grid-column:1/-1}
+}
+@media(max-width:760px){
+ #v-site .w{padding-left:22px;padding-right:22px}
+ .cards3{grid-template-columns:1fr;row-gap:100px;max-width:420px;margin-left:auto;margin-right:auto}.cards3>:last-child{max-width:none}
+ .rules{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ #v-site{font-size:15px}#v-site .w{padding-left:18px;padding-right:18px}
+ .snav2{gap:10px;padding:14px 0}.alogo .aw{font-size:25px}.alogo .scr{font-size:20px;margin-left:26px}.snav2 .b2{display:none}.snav2 nav{top:80px}
+ .heroA{padding:44px 0 100px}.heroA h1{font-size:clamp(44px,13vw,62px)}.heroA p.lead{font-size:16px}.heroA .cta .b2{width:100%}
+ .hart{height:360px}.blob1{width:250px;height:250px;right:10px;top:30px}.hart .s1{width:220px;right:24px;top:10px}.hart .s2{width:136px;bottom:16px}.blob2{width:140px;height:140px;bottom:30px}.blob3{width:86px;height:86px}.seal{width:96px;height:96px;left:0;top:0}.hart .sp2{left:130px;bottom:190px}.hart .sp3{right:150px}
+ .h2w{margin-bottom:36px}.h2w h2{font-size:clamp(38px,11vw,52px)}.h2w .scr{font-size:32px}
+ .btrack span{font-size:20px}
+ .ab-art{zoom:.66;width:480px;max-width:none;margin:0 auto}
+ .tline div{grid-template-columns:76px 1fr;gap:12px;padding:10px 12px}.tline b{font-size:24px}
+ .svc{padding-top:110px}.svc .stk{height:170px;top:-74px}
+ .sbox{padding:28px 22px;border-radius:26px}.steps3 div{grid-template-columns:52px 1fr;padding:16px}.steps3 b.n{width:52px;height:52px;font-size:26px}
+ .boardA,.est2,.remA{padding:90px 0 100px}.fcard{padding:24px 18px;border-radius:24px}.f2{grid-template-columns:1fr}.stamp{width:84px;height:84px;right:-8px;top:-50px}
+ .newA,.look2,.revs2{padding-top:80px}
+ .ebox{padding:24px 18px;border-radius:24px}.eout b{font-size:68px}
+ .lbox{padding:24px 18px}.lbox form{flex-direction:column}.lbox h3{font-size:32px}
+ .phone{width:100%;max-width:320px}
+ .rtrack{row-gap:96px;padding-top:70px}.rc{width:100%;max-width:340px}.rc:nth-child(n){transform:none}.rsum .big{font-size:84px}
+ .vgrid2,.foot2 .g{grid-template-columns:1fr}
+ .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;gap:10px}.mbar a{flex:1;min-height:52px;border-radius:99px;display:grid;place-items:center;font-weight:800;text-decoration:none;font-size:15px;border:2.5px solid var(--ink);box-shadow:3px 4px 0 var(--ink)}.mbar .c{background:#fff;color:var(--ink)}.mbar .b{background:var(--pk);color:var(--ink)}
+ .foot2{padding-bottom:100px}
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="paw" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="5.6" cy="10" rx="2.1" ry="2.7"/><ellipse cx="9.6" cy="6.2" rx="2.1" ry="2.7"/><ellipse cx="14.4" cy="6.2" rx="2.1" ry="2.7"/><ellipse cx="18.4" cy="10" rx="2.1" ry="2.7"/></g></symbol>
+ <symbol id="spk" viewBox="0 0 24 24"><path fill="currentColor" stroke="#17131c" stroke-width="1.4" stroke-linejoin="round" d="M12 1.5c.7 5.6 4.9 9.8 10.5 10.5-5.6.7-9.8 4.9-10.5 10.5-.7-5.6-4.9-9.8-10.5-10.5C7.1 11.3 11.3 7.1 12 1.5z"/></symbol>
+ <symbol id="tick" viewBox="0 0 24 24"><path fill="none" stroke="#17131c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+ <symbol id="phn" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></symbol>
+ <symbol id="gG" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3a7.2 7.2 0 0 1-10.8-3.8h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.2 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.2 6.6l4 3.1A7.2 7.2 0 0 1 12 4.8z"/></symbol>
+ <symbol id="seal" viewBox="0 0 132 132"><path d="M66 4l9 8 12-3 5 11 12 2 1 12 10 7-4 11 7 10-7 10 4 11-10 7-1 12-12 2-5 11-12-3-9 8-9-8-12 3-5-11-12-2-1-12-10-7 4-11-7-10 7-10-4-11 10-7 1-12 12-2 5-11 12 3z" fill="#fff" stroke="#17131c" stroke-width="3"/></symbol>
+</svg>
+
+<section class="view" id="v-site">
+ <div class="annc" id="annc"></div>
+ <div class="w"><div class="snav2" id="snav2"><a class="alogo" href="#site" aria-label="Aurora Kennel home"><span class="aw"><b style="--c:#f7a9e2">A</b><b style="--c:#a99cf3">U</b><b style="--c:#f5c451">R</b><b style="--c:#8fd0ea">O</b><b style="--c:#f7a9e2">R</b><b style="--c:#a99cf3">A</b></span><span class="scr">Kennel</span></a>
+  <nav><a href="#s-svc" data-go="s-svc">Grooming</a><a href="#s-van" data-go="s-van">Pickup</a><a href="#s-board" data-go="s-board">Boarding</a><a href="#s-new" data-go="s-new">New clients</a><a href="#s-est" data-go="s-est">Prices</a><a href="#s-revs" data-go="s-revs">Reviews</a><a href="#s-visit" data-go="s-visit">Visit</a></nav>
+  <a class="callbtn" href="tel:+19182503911"><svg><use href="#phn"/></svg><span>(918) 250-3911</span></a>
+  <a class="b2" href="#book">Book a groom</a><button class="mbtn" id="mbtn" aria-label="Menu"><i></i></button></div></div>
+
+ <div class="heroA" id="s-hero"><div class="w hgrid">
+  <div>
+   <h1 class="chunk"><span class="ln">Show-dog</span><span class="scr">grooming</span><span class="ln">for every <span class="nw" style="--c:#f5c451">good dog</span></span></h1>
+   <p class="lead">Family-run since 1968, in south Tulsa since 1990. Grooming, boarding and a holistic pet store, open 7 days. Now you can book online, get reminders and see when your dog is ready.</p>
+   <div class="cta"><a class="b2" href="#book">Book a groom</a><button class="b2 o" data-go="s-new">New client? Start here</button></div>
+   <div class="gpill"><i><svg><use href="#gG"/></svg></i><b>4.6</b><span class="st">★★★★★</span><span>116 Google reviews</span></div>
+  </div>
+  <div class="hart" aria-hidden="true">
+   <div class="blob1 bob2"></div><div class="blob2"></div><div class="blob3 bob"></div>
+   <img class="stk s1" src="img/st_golden.png" alt="">
+   <img class="stk s2 wig" src="img/st_chigreen.png" alt="">
+   <div class="seal"><svg viewBox="0 0 132 132"><g class="ring"><use href="#seal"/><path id="sc" d="M66 66m-40 0a40 40 0 1 1 80 0a40 40 0 1 1-80 0" fill="none"/><text font-family="DM Sans,sans-serif" font-weight="800" font-size="12.5" letter-spacing="2.6" fill="#17131c"><textPath href="#sc">AURORA KENNEL · SINCE 1968 · TULSA ·</textPath></text></g><text x="66" y="78" text-anchor="middle" font-family="Yellowtail,cursive" font-size="36" fill="#d6409f">A</text></svg></div>
+   <i class="spark sp1 wig"><svg><use href="#spk"/></svg></i><i class="spark sp2 bob"><svg><use href="#spk"/></svg></i><i class="spark sp3 wig"><svg><use href="#spk"/></svg></i>
+  </div>
+ </div></div>
+ <i class="wv" style="--wc:var(--cr)"></i>
+
+ <div class="band2" aria-hidden="true"><div class="btrack" id="btrack"></div></div>
+
+ <div class="w aboutA" id="s-about">
+  <div class="ab-art rv" aria-hidden="true">
+   <div class="fr fa"><img src="img/blue.jpg" alt=""></div>
+   <div class="fr fb"><img src="img/peke.jpg" alt=""></div>
+   <div class="fr fc"><img src="img/funny.jpg" alt="" style="object-position:50% 30%"></div>
+   <div class="tag t1"><b>1968</b>3 generations<br>of dog people</div>
+  </div>
+  <div class="txt rv d1">
+   <h2 class="chunk" style="--c:#a99cf3">Three generations</h2><span class="scr sub">of dog people</span>
+   <p>Arlene Mueller opened the first Aurora Kennel in Oshkosh, Wisconsin. Her daughter Julie built Aurora Kennel Tulsa on an acre off East 61st Street in 1990, and still grooms here every week.</p>
+   <p>It's a clean, quiet, fragrance-free kennel. Every groomer, bather and brusher is trained here, and every dog gets Julie's full attention.</p>
+   <div class="tline">
+    <div><b style="background:#f7a9e2">1968</b><span><strong>Oshkosh, WI.</strong> Arlene builds the first Aurora Kennel.</span></div>
+    <div><b style="background:#f5c451">1990</b><span><strong>Tulsa, OK.</strong> Julie opens Aurora Kennel Tulsa.</span></div>
+    <div><b style="background:#8fd0ea">2023</b><span><strong>Westminster.</strong> Aurora's Salukis win Best of Breed.</span></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="w svcA" id="s-svc">
+  <div class="h2w rv"><h2 class="chunk" style="--c:#f7a9e2">How we groom</h2><span class="scr">by hand, by appointment</span></div>
+  <div class="cards3">
+   <div class="svc c-pk rv"><img class="stk" src="img/st_blue.png" alt="Fluffy white terrier"><h3>Bath &amp; brush</h3><p>Warm bath, hand dry, full brush-out, nails, ears and a neat tidy around face, feet and sanitary.</p><div class="pr"><b id="pr0"></b><button class="b2" data-bk="0">Book</button></div></div>
+   <div class="svc c-lil rv d1"><img class="stk" src="img/st_golden.png" alt="Golden retriever"><h3>Full groom</h3><p>Everything in the bath, plus a full haircut to breed standard or your photo, with hand scissoring. Saved for next time.</p><div class="pr"><b id="pr1"></b><button class="b2" data-bk="1">Book</button></div></div>
+   <div class="svc c-sky rv d2"><img class="stk" src="img/st_peke.png" alt="Small fluffy dog lying down"><h3>Nails &amp; tidy</h3><p>A quick visit between grooms: nails trimmed and filed, paws and face tidied, ears cleaned.</p><div class="pr"><b id="pr2"></b><button class="b2" data-bk="2">Book</button></div></div>
+  </div>
+  <div class="svnote rv"><span>🛁 Every dog is bathed on arrival</span><span>🌿 Fragrance &amp; chemical free</span><span>🐾 All breeds, all sizes</span><span>🚐 Pickup &amp; drop-off</span></div>
+ </div>
+
+ <div class="w openA" id="s-same"><div class="sgrid">
+  <div class="sbox big rv"><h2 class="chunk">Next openings</h2><p>Pick a time and it's held for you. No phone tag, no waiting for a call back.</p><div class="opens2" id="opens"></div><p style="font-size:13px;margin:6px 0 0;opacity:.75">Drop-off 6:30–9:00 am, 7 days a week.</p></div>
+  <div class="steps3">
+   <div class="rv"><b class="n" style="background:#f7a9e2">1</b><div><h3>Book online, any time</h3><p>Choose the service, a day and a drop-off time. Your cut and notes are saved.</p></div></div>
+   <div class="rv d1"><b class="n" style="background:#f5c451">2</b><div><h3>Drop off from 6:30 am</h3><p>We bathe every dog on arrival, then groom in drop-off order.</p></div></div>
+   <div class="rv d2"><b class="n" style="background:#8fd0ea">3</b><div><h3>Get a text when ready</h3><p>See your place in line, then a ready text with a report card and photo.</p></div></div>
+  </div>
+ </div></div>
+
+ <div class="w vanA" id="s-van"><div class="vbox rv">
+  <div>
+   <h2 class="chunk">Door to door</h2><span class="scr sub">pickup &amp; drop-off</span>
+   <p>Can't make the 6:30 am drop-off? Our van picks your dog up in the morning and brings them home clean after the groom or boarding stay. We text when we're on the way.</p>
+   <div class="varea"><span>South Tulsa</span><span>Broken Arrow</span><span>Union</span><span>Jenks</span><span>Bixby</span></div>
+   <div class="vanart"><div class="road"></div><svg class="van" viewBox="0 0 330 170" aria-hidden="true"><g stroke="#17131c" stroke-width="5" stroke-linejoin="round"><path d="M14 128V62c0-14 10-24 24-24h158c10 0 18 4 24 12l44 52c5 6 8 12 8 20v6z" fill="#f7a9e2"/><path d="M200 52l36 44h-46c-5 0-8-3-8-8V58c0-4 3-6 6-6z" fill="#d4eef9"/><rect x="36" y="56" width="62" height="40" rx="12" fill="#d4eef9"/><rect x="108" y="56" width="62" height="40" rx="12" fill="#d4eef9"/><path d="M8 128h270" /><rect x="268" y="108" width="20" height="12" rx="4" fill="#f5c451"/></g><text x="96" y="122" font-family="Lilita One,Arial Black,sans-serif" font-size="20" fill="#17131c">AURORA</text><g stroke="#17131c" stroke-width="5"><circle cx="76" cy="134" r="22" fill="#17131c"/><circle cx="76" cy="134" r="9" fill="#f5c451"/><circle cx="226" cy="134" r="22" fill="#17131c"/><circle cx="226" cy="134" r="9" fill="#f5c451"/></g><g fill="#17131c"><ellipse cx="139" cy="76" rx="10" ry="8"/><ellipse cx="130" cy="66" rx="3.4" ry="4.4"/><ellipse cx="136" cy="61" rx="3.4" ry="4.4"/><ellipse cx="143" cy="61" rx="3.4" ry="4.4"/><ellipse cx="149" cy="66" rx="3.4" ry="4.4"/></g></svg></div>
+  </div>
+  <div class="vopts">
+   <div class="vopt"><i style="background:#f5c451">🏠</i><div><h3>Pick up from home</h3><p>Morning pickup, 6:00–8:30 am</p></div><b>+$15</b></div>
+   <div class="vopt"><i style="background:#f7a9e2">🛁</i><div><h3>Drop off at home</h3><p>Clean and home after the groom, by 6 pm</p></div><b>+$15</b></div>
+   <div class="vopt"><i style="background:#a99cf3">🚐</i><div><h3>Both ways</h3><p>No driving at all. Works for boarding too.</p></div><b>+$25</b></div>
+   <a class="b2 k" href="#book" data-taxi="both" style="justify-self:start">Book a groom with pickup</a>
+   <p style="margin:0;font-size:13px;color:var(--mut)">Within about 8 miles of the kennel. Example prices.</p>
+  </div>
+ </div></div>
+
+ <i class="wv" style="--wc:var(--lil)"></i>
+ <div class="boardA" id="s-board"><div class="w bgrid">
+  <div class="txt rv">
+   <h2 class="chunk">Boarding</h2><span class="scr sub">a holiday for your dog</span>
+   <p>Clean, quiet indoor runs with daily exercise in an enclosed yard, and door-to-door pickup if you need it. Julie and the team look after every boarder like their own.</p>
+   <ul class="ticks"><li><i><svg><use href="#tick"/></svg></i>Clean, quiet, fragrance-free runs</li><li><i><svg><use href="#tick"/></svg></i>Exercise in an enclosed yard, twice a day</li><li><i><svg><use href="#tick"/></svg></i>Your dog's own food, or our holistic food</li><li><i><svg><use href="#tick"/></svg></i>A photo update in your account every day</li><li><i><svg><use href="#tick"/></svg></i>Bath before going home, so they come back fresh</li></ul>
+  </div>
+  <div class="fcard rv d1" id="bdCard">
+   <svg class="stamp spinr" viewBox="0 0 132 132" aria-hidden="true"><use href="#seal"/><text x="66" y="62" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="22" fill="#d6409f">BOOK</text><text x="66" y="84" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="22" fill="#17131c">AHEAD</text></svg>
+   <h3>Request a stay</h3><p class="mut2">Holidays fill up fast. See open runs now; Julie confirms by text.</p>
+   <div class="f2">
+    <div class="fl"><label for="bdIn">Check-in</label><select id="bdIn"></select></div>
+    <div class="fl"><label for="bdN">Nights</label><select id="bdN"></select></div>
+    <div class="fl"><label for="bdDogs">Dogs</label><select id="bdDogs"><option value="1">1 dog</option><option value="2">2 dogs, same run</option><option value="3">3 dogs</option></select></div>
+    <div class="fl"><label for="bdSize">Size</label><select id="bdSize"><option value="0">Small (under 25 lb)</option><option value="1" selected>Medium (25–60 lb)</option><option value="2">Large (60 lb +)</option></select></div>
+    <div class="fl full"><label for="bdTaxi">Getting here</label><select id="bdTaxi"><option value="none">I'll drop off and pick up</option><option value="pick">Pick up from home (+$15)</option><option value="drop">Drop off at home (+$15)</option><option value="both">Pick up and drop off (+$25)</option></select></div>
+    <div class="fl"><label for="bdPet">Dog's name</label><input id="bdPet" placeholder="e.g. Rosie"></div>
+    <div class="fl"><label for="bdPh">Mobile</label><input id="bdPh" inputmode="tel" placeholder="(918) 555-0123"></div>
+   </div>
+   <div class="bout"><div><span>Example estimate</span><br><b id="bdPrice"></b></div><span id="bdAvail"></span></div>
+   <button class="b2 k" id="bdSend" style="width:100%;margin-top:16px">Send boarding request</button>
+   <div class="fmsg" id="bdMsg" role="status"></div>
+  </div>
+ </div></div>
+ <i class="wv dn" style="--wc:var(--lil)"></i>
+
+ <div class="w newA" id="s-new">
+  <div class="h2w rv"><h2 class="chunk" style="--c:#f5c451">New to Aurora?</h2><span class="scr">start here, no phone tag</span><p>We keep a short list of house rules so every dog stays safe and the kennel stays flea-free. Here they are, up front.</p></div>
+  <div class="ngrid">
+   <div class="rv">
+    <div class="rules">
+     <div class="rule"><span class="n">1</span><h3>Vaccines up to date</h3><p>Rabies, DHPP and Bordetella. Upload a photo of the record, or we can ask your vet.</p></div>
+     <div class="rule"><span class="n">2</span><h3>The two-week rule</h3><p>No other kennel, groomer or vet visit in the 2 weeks before your stay. It keeps illness out.</p></div>
+     <div class="rule"><span class="n">3</span><h3>Bath on arrival</h3><p>Every dog is bathed when they arrive, so the kennel stays flea and tick free.</p></div>
+     <div class="rule"><span class="n">4</span><h3>Fragrance free</h3><p>No smoking, harsh chemicals or perfumes. Gentle, natural shampoos only.</p></div>
+    </div>
+    <div class="why2">💬 <b>Why we ask first:</b> Julie meets every new dog's needs before the first visit, so you get a clear yes and a time by text, usually within a day.</div>
+   </div>
+   <div class="fcard rv d1" id="ncCard">
+    <h3>New client request</h3><p class="mut2">Takes a minute. You'll hear back by text.</p>
+    <div class="f2">
+     <div class="fl"><label for="ncName">Your name</label><input id="ncName" placeholder="Full name"></div>
+     <div class="fl"><label for="ncPh">Mobile</label><input id="ncPh" inputmode="tel" placeholder="(918) 555-0123"></div>
+     <div class="fl"><label for="ncPet">Dog's name</label><input id="ncPet" placeholder="e.g. Rosie"></div>
+     <div class="fl"><label for="ncBreed">Breed</label><input id="ncBreed" placeholder="e.g. Bolognese"></div>
+     <div class="fl full"><label>I'm looking for</label><div class="seg" id="ncWant"><button type="button" class="on" data-w="Grooming">Grooming</button><button type="button" data-w="Boarding">Boarding</button><button type="button" data-w="Both">Both</button></div></div>
+     <div class="fl full"><label>Vaccine records</label><div class="seg" id="ncVax"><button type="button" class="on" data-x="up">I'll upload them</button><button type="button" data-x="vet">Ask my vet</button></div></div>
+    </div>
+    <label class="chk2"><input type="checkbox" id="ncOk"><span>I've read the 4 house rules above.</span></label>
+    <button class="b2" id="ncSend" style="width:100%;margin-top:18px">Send request</button>
+    <div class="fmsg" id="ncMsg" role="status"></div>
+   </div>
+  </div>
+ </div>
+
+ <i class="wv" style="--wc:var(--pkl)"></i>
+ <div class="est2" id="s-est"><div class="w">
+  <div class="h2w rv"><h2 class="chunk" style="--c:#8fd0ea">Prices by size</h2><span class="scr">no surprises</span></div>
+  <div class="ebox rv"><div><div class="lbl">Your dog</div><div class="pills" id="eSize"></div><div class="lbl">Service</div><div class="pills" id="eSvc"></div><div class="lbl">Add-ons</div><div class="pills" id="eAdd"></div><div class="lbl">Getting here</div><div class="pills" id="eTaxi"></div></div>
+   <div class="eout"><span style="font-weight:800;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase">Your price</span><b id="ePrice"></b><p id="eTime"></p><a class="b2 k" href="#book" id="eBook" style="position:relative;z-index:1">Book this groom</a><img class="stk" src="img/st_torn.png" alt=""></div></div>
+ </div></div>
+ <i class="wv dn" style="--wc:var(--pkl)"></i>
+
+ <div class="w look2" id="s-look"><div class="lgrid">
+  <div class="lbox rv"><h3>Is my dog ready?</h3><p style="margin:0">Type your dog's name or your phone number. Try "Biscuit".</p><form id="lookF"><input id="lookQ" placeholder="Dog's name or phone" aria-label="Dog's name or phone"><button class="b2 y" type="submit">Check</button></form><div id="lookR"></div></div>
+  <div class="lbox pk rv d1" id="s-queue"><h3>Today's line-up</h3><p style="margin:0 0 14px" id="qDate"></p><div id="qRows"></div></div>
+ </div></div>
+
+ <i class="wv" style="--wc:var(--ink)"></i>
+ <div class="remA" id="s-rem"><div class="w rgrid">
+  <div class="txt rv">
+   <h2 class="chunk">Never miss</h2><span class="scr sub">a groom again</span>
+   <p>Friendly texts at the right time, so the coat never gets matted and records never run out.</p>
+   <div class="rlist"><div><i style="background:#f7a9e2">✂️</i>Groom due, with the next open time</div><div><i style="background:#f5c451">💉</i>Vaccine about to expire</div><div><i style="background:#8fd0ea">📅</i>Day-before reminder for drop-off</div><div><i style="background:#a99cf3">📸</i>Ready text with photo and report card</div></div>
+   <a class="b2" href="#portal">See the client account</a>
+  </div>
+  <div class="phone rv d1" id="phone" aria-label="Example reminder texts">
+   <div class="ph-top"><i>A</i><div><b>Aurora Kennel</b><span>Text message</span></div></div>
+   <div class="bub">✂️ Hi Jordan! Biscuit is due for a groom. Next opening: Tue 7:00 am. Want it?<span class="bb">Book Tue 7:00</span><small>Today 9:00 am</small></div>
+   <div class="bub me">Yes please! 🙌</div>
+   <div class="bub">💉 Biscuit's rabies record expires Jan 12. Tap to upload the new one.<small>Today 9:01 am</small></div>
+   <div class="bub">📸 Biscuit is ready! Report card and photo are in your account.<small>Tue 11:40 am</small></div>
+  </div>
+ </div></div>
+ <i class="wv dn" style="--wc:var(--ink)"></i>
+
+ <div class="w revs2" id="s-revs">
+  <div class="h2w rv"><h2 class="chunk" style="--c:#a99cf3">Tail-wagging reviews</h2><span class="scr">from Tulsa dog owners</span></div>
+  <div class="rtrack" id="rtrack">
+   <div class="rc c-yl rv"><img class="stk" src="img/st_funny.png" alt=""><span class="st">★★★★★</span><h3>"Like family"</h3><p>Owners who have come for 10, 20, even 30 years. Julie is named in 47 of the 116 Google reviews.</p></div>
+   <div class="rc c-sky rv d1"><img class="stk" src="img/st_blue.png" alt=""><span class="st">★★★★★</span><h3>"Spotless"</h3><p>The cleanest, quietest kennel people have seen. Dogs come home soft, fresh and calm.</p></div>
+   <div class="rc c-pk rv d2"><img class="stk" src="img/st_torn.png" alt=""><span class="st">★★★★★</span><h3>"Show quality"</h3><p>Perfect cuts on first visits, plus updates and a video while the dog is here.</p></div>
+  </div>
+  <p class="rnote">Summarised from Google reviews, December 2026.</p>
+  <div class="rsum"><div class="big">4.6</div><div id="rbars"></div><div><a class="b2 y" href="https://www.google.com/maps/search/Aurora+Kennel+Inc+9721+E+61st+St+Tulsa" target="_blank" rel="noopener">Read on Google</a></div></div>
+ </div>
+
+ <div class="w visit2" id="s-visit">
+  <div class="h2w rv"><h2 class="chunk" style="--c:#f7a9e2">Come say hi</h2><span class="scr">south Tulsa, off E 61st St</span></div>
+  <div class="vgrid2">
+   <div class="vb rv"><h3>Find us</h3><p><b>9721 E 61st St</b><br>Tulsa, OK 74133</p><p>Free parking on site. Wheelchair-accessible parking.</p><a class="lnk" href="https://www.google.com/maps/dir/?api=1&destination=9721+E+61st+St+Tulsa+OK+74133" target="_blank" rel="noopener">Get directions</a></div>
+   <div class="vb rv d1"><h3>Hours</h3><div id="hours"></div><p style="margin:10px 0 0;font-size:13.5px;color:var(--mut)">By appointment. Drop-off 6:30–9:00 am.</p></div>
+   <div class="vb rv d2"><h3>Pet store</h3><p>Holistic, grain-free and American-made foods, treats, shampoos and conditioners.</p><p><a class="lnk" href="tel:+19182503911">(918) 250-3911</a><br><a class="lnk" href="mailto:aurorakennel@aol.com">aurorakennel@aol.com</a></p></div>
+  </div>
+ </div>
+
+ <i class="wv" style="--wc:var(--ink)"></i>
+ <footer class="foot2"><div class="w"><div class="g">
+  <div><a class="alogo" href="#site" aria-label="Aurora Kennel home"><span class="aw"><b style="--c:#f7a9e2">A</b><b style="--c:#a99cf3">U</b><b style="--c:#f5c451">R</b><b style="--c:#8fd0ea">O</b><b style="--c:#f7a9e2">R</b><b style="--c:#a99cf3">A</b></span><span class="scr">Kennel</span></a><p>Grooming, boarding and a holistic pet store. Family owned since 1968, in Tulsa since 1990.</p></div>
+  <div><h4>Visit</h4><a href="#book">Book a groom</a><a href="#s-board" data-go="s-board">Boarding</a><a href="#s-new" data-go="s-new">New clients</a><a href="#portal">My account</a></div>
+  <div><h4>Say hello</h4><a href="tel:+19182503911">(918) 250-3911</a><a href="mailto:aurorakennel@aol.com">aurorakennel@aol.com</a><a href="https://www.facebook.com/AURORAKENNELTULSA/" target="_blank" rel="noopener">Facebook</a><a href="https://www.yelp.com/biz/aurora-kennel-tulsa-3" target="_blank" rel="noopener">Yelp</a></div>
+ </div><div class="copy">© Aurora Kennel, Inc. · 9721 E 61st St, Tulsa, OK 74133 · Demo website, example prices</div></div></footer>
+ <div class="mbar"><a class="c" href="tel:+19182503911">Call</a><a class="b" href="#book">Book a groom</a></div>
+</section>
+
+<!-- BOOKING -->
+<style>
+.bhead{background:var(--panel);border-bottom:1px solid var(--ln)}.bhead .logo{width:40px;height:40px}
+.bhead .in{max-width:1000px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.bk{max-width:1000px;margin:0 auto;padding:18px 20px 30px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.stepper{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--ln);overflow-x:auto}
+.stepper span{flex:none;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.stepper i{font-style:normal;width:20px;height:20px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-size:11px}
+.stepper span.on{color:var(--ink);font-weight:600}.stepper span.on i{background:var(--pri);border-color:var(--pri);color:var(--priInk)}
+.stepper span.dn i{background:var(--okbg);border-color:var(--okbg);color:var(--ok)}
+.stepper span+span::before{content:"";width:16px;height:1px;background:var(--ln);margin-right:6px}
+.q{font-weight:600;margin:14px 0 6px}
+.list{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--ln);border-radius:11px;transition:border-color .15s,background .15s;background:var(--panel);padding:9px 12px;cursor:pointer}
+.opt:hover{background:var(--hov)}.opt .rd{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--mut);margin-top:2px}
+.opt.cb .rd{border-radius:4px}.opt.on{border-color:var(--pri);background:var(--pribg)}.opt.on .rd{border:5px solid var(--pri)}.opt.cb.on .rd{border:0;background:var(--pri)}
+.opt .tx{flex:1}.opt .tx span{display:block;font-size:13px;color:var(--mut)}.opt .pr{font-weight:500;white-space:nowrap}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.day{flex:none;width:86px;border:1px solid var(--ln);border-radius:11px;background:var(--panel);padding:6px;text-align:center;cursor:pointer;font-size:13px}
+.day b{display:block}.day span{color:var(--mut);font-size:12px}.day.on{border-color:var(--pri);background:var(--pribg)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-top:10px}
+.slot{min-height:38px;border:1px solid var(--ln);border-radius:9px;background:var(--panel);cursor:pointer;font-weight:500}
+.slot.on{background:var(--pri);border-color:var(--pri);color:var(--priInk)}.slot:disabled{color:var(--mut);text-decoration:line-through;cursor:not-allowed;background:var(--hov)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--ln);cursor:pointer}
+.chk input{width:16px;height:16px;min-height:0;flex:none;margin-top:3px;accent-color:#c8452f}
+.sum .row{display:flex;justify-content:space-between;gap:10px;padding:7px 14px;border-bottom:1px solid var(--ln)}
+.sum .tot{font-weight:600;font-size:16px;border:0}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:8px}
+.foot{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-top:1px solid var(--ln)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.binfo{max-width:1000px;margin:0 auto;padding:0 20px 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.bk,.binfo{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-book">
+ <div class="bhead"><div class="in"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><div><b>Aurora Kennel</b><div class="mut sm">9721 E 61st St · Open 7 days, 6:30 am–6 pm · 4.6 on Google</div></div><span class="mut sm" style="margin-left:auto">book.aurorakennel.demo</span></div></div>
+ <div class="bk" id="bkWrap"><div class="panel" id="bkMain"></div><aside class="panel sum" id="bkSum"></aside></div>
+ <div class="binfo">
+  <div class="panel" id="s-price"><div class="ph"><h3>Prices</h3><span class="mut sm">example prices, set by the kennel</span></div><div class="pb"><label class="l" for="pfBreed">Size or coat</label><select id="pfBreed"></select><p class="mut sm" id="pfNote" style="margin:8px 0 0"></p></div><table><tbody id="pfRows"></tbody></table></div>
+  <div class="panel"><div class="ph"><h3>Good to know</h3></div><table><tbody>
+   <tr><td><b>Vaccines</b></td><td>Rabies, DHPP and Bordetella records are needed before the first visit. Fragrance and chemical free kennel.</td></tr>
+   <tr><td><b>Drop-off</b></td><td>Between 6:30 and 9:00 am, any day. Every dog is bathed on arrival, then groomed in order; we text when your dog is ready.</td></tr>
+   <tr><td><b>Pickup</b></td><td>By 6:00 pm, 7 days a week. Most dogs are ready in about 4 hours.</td></tr><tr><td><b>Two-week rule</b></td><td>No other kennel, groomer or vet visit in the 2 weeks before your visit.</td></tr>
+  </tbody></table></div>
+ </div>
+</section>
+
+<!-- PORTAL -->
+<style>
+.pt{max-width:1000px;margin:0 auto;padding:18px 20px 60px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.track{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0}
+.track div{font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.track i{width:22px;height:22px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;background:var(--panel)}
+.track i svg{width:14px;height:14px}
+.track .dn i{background:var(--pri);border-color:var(--pri);color:var(--priInk)}.track .dn{color:var(--ink)}.track .cur i{border:2px solid var(--pri)}.track .cur{color:var(--ink);font-weight:600}
+.ph2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 14px 0}
+.ph2 div{aspect-ratio:4/3;border-radius:6px;background:var(--hov);display:grid;place-items:center;color:var(--mut);font-size:12px;border:1px dashed var(--ln)}
+.chat{display:grid;gap:6px;padding:12px 14px}.chat p{margin:0;padding:7px 10px;border-radius:8px;max-width:88%;font-size:13px}
+.chat .me{background:var(--pri);color:var(--priInk);justify-self:end}.chat .them{background:var(--hov)}
+@media(max-width:820px){.pt{grid-template-columns:1fr}.track{grid-template-columns:repeat(3,1fr);row-gap:10px}}
+</style>
+<section class="view" id="v-portal">
+ <div class="bhead"><div class="in"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><div><b>My account</b><div class="mut sm">Aurora Kennel</div></div><div class="av" style="margin-left:auto">JR</div><span class="sm">Jordan Reyes</span></div></div>
+ <div class="pt" id="ptWrap"></div>
+</section>
+
+<!-- RESEARCH -->
+<section class="view" id="v-research"><div class="page" id="rsWrap"></div></section>
+
+<!-- MODAL, TOUR, TOAST -->
+<style>
+#modal{position:fixed;inset:0;z-index:70;background:#0006;display:none;align-items:center;justify-content:center;padding:16px}
+#modal .box{background:var(--panel);border:1px solid var(--ln);border-radius:16px;width:min(480px,100%);max-height:90vh;overflow:auto;box-shadow:0 12px 40px #0004}
+#modal .fld{margin-bottom:12px}
+#hole{position:fixed;z-index:80;border-radius:14px;border:2px solid var(--pri);box-shadow:0 0 0 9999px #0005;pointer-events:none;transition:all .2s;display:none}
+#pop{position:fixed;z-index:85;right:18px;bottom:18px;width:min(370px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--ln);border-radius:16px;box-shadow:0 12px 40px #0005;display:none}
+#pop .pbd{padding:14px 16px}#pop .k{font-size:12px;color:var(--mut);margin-bottom:4px}#pop h3{margin-bottom:6px}
+#pop .why{margin:8px 0;padding:8px 10px;background:var(--hov);border-radius:6px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#18181b;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:90;max-width:min(92vw,440px);display:none;box-shadow:0 6px 20px #0004}
+</style>
+<div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<div id="hole"></div><div id="pop" role="dialog" aria-live="polite"></div><div class="toast" id="toast"></div>
+<style>
+/* ===== Pastel salon theme for booking, portal, admin and research (matches the website) ===== */
+:root,:root[data-theme]{color-scheme:light;--bg:#fff5ea;--panel:#ffffff;--ink:#17131c;--mut:#6a6274;--ln:#efe2d4;--hov:#fbeee2;--th:#fff9f2;--pri:#d6409f;--priInk:#ffffff;--pribg:#fde0f4;--ok:#16794f;--okbg:#e2f6ec;--warn:#93590a;--warnbg:#fff3d6;--bad:#c42a5a;--badbg:#fde6ee;--info:#2a6db0;--infobg:#e4f1fc;--sh:0 1px 2px #17131c0a;--sh2:0 20px 40px -18px #17131c33;--lime:#f5c451;--mint:#d4eef9;--pk:#f7a9e2}
+body{background:var(--bg);font-family:"DM Sans",Inter,system-ui,sans-serif;color:var(--ink)}
+h1{font-family:"Big Shoulders Display","Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:38px;line-height:1}
+.page>h1{font-size:46px}
+.btn{border-radius:99px;font-weight:600;box-shadow:none;border-color:#e2d3c4}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 8px 18px #d6409f33}.btn.p:hover{background:#bb3089}
+.panel{border:0;border-radius:22px;box-shadow:0 12px 34px #17131c0f}
+.ph{border-bottom-color:var(--ln)}
+.kpi{border-radius:20px!important;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-16px;top:-16px;width:58px;height:58px;border-radius:50%;background:var(--lime);opacity:.7}
+.kpis>.kpi:nth-child(2)::after{background:var(--pk)}.kpis>.kpi:nth-child(3)::after{background:var(--mint)}.kpis>.kpi:nth-child(4)::after{background:#a99cf3}
+.kpi b{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:34px;letter-spacing:.01em;position:relative}
+.kpi span{position:relative}
+th{background:var(--th)}
+input,select,textarea{border-radius:14px;border-color:#e2d3c4;box-shadow:none;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px #d6409f22}
+.badge{font-weight:600}
+.badge.pri{background:var(--pribg);color:var(--pri)}
+/* demo bar */
+.demo{background:#fff5eae6!important;border-bottom:1px solid var(--ln)}
+.demo nav{background:#fff!important;border:1px solid var(--ln)!important;border-radius:99px!important}
+.demo nav a{border-radius:99px!important}.demo nav a.on{background:#17131c!important;color:#fff!important;box-shadow:none!important}
+.lg b{font-family:Fredoka,"DM Sans",sans-serif;font-weight:600;font-size:17px;text-transform:lowercase}
+/* admin */
+.side{background:#fff;border-right:1px solid var(--ln)}
+.side button{border-radius:14px}.side button.on{background:var(--lime);color:#17131c;font-weight:700}
+.side .ct{background:var(--pri);border-radius:99px}
+.top h1{font-size:40px}
+/* booking + portal heads */
+.bhead{background:var(--lime)!important;border-bottom:0!important;border-radius:0 0 40px 40px}
+.stepper span.on i,.stepper span.dn i{background:var(--pri)!important;color:#fff!important;border-color:var(--pri)!important}
+.opt.on{border-color:var(--pri)!important;background:var(--pribg)!important}
+.slot.on,.day.on{background:#17131c!important;color:#fff!important;border-color:#17131c!important}
+.slot,.day,.opt{border-radius:16px!important}
+.track .cur i{background:var(--pri)!important;border-color:var(--pri)!important}
+.chat .me{background:var(--pri)!important;color:#fff!important}.chat .them{background:var(--mint)!important;color:#17131c!important}
+#pop{border:0;border-radius:22px;box-shadow:0 24px 60px #17131c40}#pop h3{font-family:"Big Shoulders Display",sans-serif;font-weight:800;text-transform:uppercase;font-size:24px;letter-spacing:.02em}
+#pop .why{background:var(--lime);border-radius:12px}
+#hole{border-color:var(--pri);border-radius:22px}
+#modal .box{border:0;border-radius:24px}
+.toast{background:#17131c}
+@media(max-width:600px){h1,.top h1{font-size:32px}.page>h1{font-size:36px}.bhead{border-radius:0 0 26px 26px}}
+
+/* research page */
+.page{max-width:1180px;margin:0 auto;padding:40px 40px 90px}
+.page>h1{font-size:clamp(40px,4.6vw,60px);line-height:1;margin:0 0 14px;max-width:16em}
+.lede{color:var(--mut);font-size:16px;line-height:1.7;max-width:62em;margin:0 0 30px}
+.page .kpis{gap:16px;margin-bottom:30px}
+.page .kpi{padding:20px 22px}
+#painT{overflow:hidden}
+#painT th{padding:16px 22px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+#painT td{padding:20px 22px;line-height:1.6;vertical-align:top}
+#painT td:first-child{width:22%}#painT td:nth-child(2){width:38%}
+#painT tr:nth-child(even) td{background:#fff9f2}
+@media(max-width:900px){.page{padding:32px 26px 80px}#painT td{padding:16px 18px}}
+
+@media(max-width:600px){
+ .page{padding:24px 18px 80px!important}.page>h1{font-size:36px!important;line-height:1.02;margin-bottom:12px}.lede{font-size:15px;margin-bottom:22px}#painT td{padding:6px 16px!important}#painT td:first-child,#painT td:nth-child(2){width:auto}#painT tr{padding:12px 0}
+ .kpi{padding:14px 16px}.kpi b{font-size:28px;white-space:nowrap}
+ .kpis{grid-template-columns:1fr 1fr;gap:10px}
+ .top{padding:16px 14px 4px}.work{padding:12px 14px 70px!important}
+ .stepper{overflow-x:auto;scrollbar-width:none}
+ .bhead .in{padding:14px 16px}
+ #pop{left:10px;right:10px;width:auto;bottom:10px}
+}
+
+/* Aurora: WAGS headings */
+h1,.top h1,.page>h1,.kpi b,#pop h3{font-family:"Lilita One","Arial Rounded MT Bold",sans-serif!important;font-weight:400!important;text-transform:none!important;letter-spacing:.005em!important}
+.top h1{font-size:38px}.kpi b{font-size:32px}
+.lg b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:19px;text-transform:none;letter-spacing:.01em}
+.bhead b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px}
+.bhead{background:var(--lime)!important}
+.panel{border:2px solid #17131c!important;box-shadow:4px 5px 0 #17131c!important}
+.btn{border-width:2px;border-color:#17131c;font-weight:700}.btn.p{box-shadow:2px 3px 0 #17131c}
+.side button.on{background:#f7a9e2!important}
+.kpi::after{border:2px solid #17131c}
+#pop{border:2.5px solid #17131c!important;box-shadow:6px 7px 0 #17131c!important}
+.demo nav a.on{background:#d6409f!important}
+.kpi>span:first-child{display:block;padding-right:44px;line-height:1.3}
+.ph2 div{aspect-ratio:auto!important;height:150px}
+@media(max-width:600px){.kpi::after{width:44px!important;height:44px!important;right:-12px!important;top:-12px!important}.kpi>span:first-child{padding-right:28px;font-size:12px}.ph2 div{height:110px}}
+.occ{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:8px;align-items:end}
+.occ div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;text-align:center}
+.occ .ob{height:110px;width:100%;max-width:34px;border:2px solid #17131c;border-radius:10px;display:flex;align-items:flex-end;overflow:hidden;background:#fff9f2}
+.occ .ob i{display:block;width:100%;border-top:2px solid #17131c}
+.occ small{color:var(--mut);line-height:1.2}
+@media(max-width:700px){.occ{grid-template-columns:repeat(7,minmax(0,1fr));row-gap:14px}}
+@media(max-width:600px){.panel{box-shadow:3px 4px 0 #17131c!important}}
+</style>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null?'Quote':'$'+n.toLocaleString('en-US');
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const isWk=d=>true;
+let TODAY=new Date();TODAY.setHours(0,0,0,0);while(!isWk(TODAY))TODAY=addDays(TODAY,1);const TK=dkey(TODAY);
+const nextBiz=(f,n)=>{const o=[];let d=new Date(f);while(o.length<n){if(isWk(d))o.push(new Date(d));d=addDays(d,1)}return o};
+const prevBiz=(f,n)=>{let d=new Date(f),c=0;while(c<n){d=addDays(d,-1);if(isWk(d))c++}return d};
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};const pick=a=>a[Math.floor(rnd()*a.length)];
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+const t2m=t=>{const [h,m]=t.split(':').map(Number);return (h<6?h+12:h)*60+m};
+const m2t=m=>{let h=Math.floor(m/60),mm=m%60,ap=h>=12?'pm':'am';h=h>12?h-12:h;return h+':'+String(mm).padStart(2,'0')+' '+ap};
+
+/* catalogue: example prices, set by the kennel */
+const BREEDS=[{n:'Small (under 20 lb)',sz:'S',p:[45,70,15]},{n:'Medium (20–40 lb)',sz:'M',p:[55,80,15]},{n:'Large (40–70 lb)',sz:'L',p:[65,95,20]},{n:'Giant (70 lb and up)',sz:'G',p:[80,120,25]},{n:'Poodle or curly coat',sz:'M',p:[60,95,15],curly:1},{n:'Puppy (first groom)',sz:'S',p:[35,50,15],pup:1}];
+const SVC=['Bath and brush','Full groom','Nails and tidy'];
+const LENGTHS=['Short all over','Medium, keep the shape','Just a tidy, keep length','Match my photo exactly'];
+const ADDONS=[{id:'flea',n:'Blueberry facial',p:()=>10},{id:'shed',n:'De-shed treatment',p:b=>b.sz==='S'?10:15},{id:'teeth',n:'Teeth brushing',p:()=>10}];
+const GROOMERS=[{id:'julie',n:'Julie',cap:10}];
+const CAP=10;
+const SLOTS=['6:30','7:00','7:30','8:00','8:30','9:00'];
+const STAT=['Booked','Checked in','Bath','Drying','Haircut','Ready','Picked up'];
+const dur=(b,s)=>s===2?20:s===0?({S:45,M:55,L:70,G:90}[b.sz]):({S:70,M:85,L:100,G:130}[b.sz]+(b.curly?20:0));
+const TAXI={none:['I\u2019ll drop off and pick up',0],pick:['Pick up from home',15],drop:['Drop off at home',15],both:['Pick up and drop off',25]};
+const STREETS=['E 71st St','S Memorial Dr','E 81st St','S Mingo Rd','E 51st St','S Garnett Rd','E 91st St','S Sheridan Rd'];
+const priceOf=a=>{const b=BREEDS[a.breed];let t=b.p[a.svc]+(TAXI[a.taxi||'none']||[0,0])[1];return t+(a.addons||[]).reduce((s,id)=>s+ADDONS.find(x=>x.id===id).p(b),0)};
+const gName=()=>'Julie';
+
+/* sample data */
+const FIRST=['Jordan','Priya','Marcus','Elena','Devon','Grace','Hank','Aisha','Ben','Carla','Omar','Leah','Nate','Sofia','Tom','Rita','Kyle','Mina'];
+const LAST=['Reyes','Shah','Bell','Novak','Price','Kim','Ward','Okafor','Lowe','Diaz','Haddad','Stone','Park','Ruiz','Ford','Moss','Grant','Cho'];
+const PETS=['Biscuit','Luna','Otis','Pepper','Norman','Winston','Rosie','Bear','Coco','Ziggy','Hazel','Maple','Teddy','Olive','Louie','Nala','Gus','Pippa','Milo','Daisy','Rocky','Ivy','Bella','Charlie','Sadie','Murphy','Penny','Toby','Willow','Baxter','Lola','Finn','Ruby','Oscar','Stella','Benny','Mabel','Archie'];
+const clients=[],appts=[],msgs=[],waitlist=[],reports=[],closed=[];let cid=1,aid=1,pid=1;
+FIRST.forEach((f,i)=>{const c={id:cid++,name:f+' '+LAST[i],phone:'(918) 555-'+String(1200+i*41).slice(-4),pets:[],pref:pick(['Text','Text + email','Text']),card:rnd()>.4};const np=rnd()>.8?2:1;for(let k=0;k<np;k++)c.pets.push({id:pid++,name:PETS[(i*2+k)%PETS.length],breed:Math.floor(rnd()*6),vax:rnd()>.12?'ok':pick(['missing','expired']),solo:rnd()>.85,notes:pick(['Teddy face, keep ears long','Nervous with dryers, go slow','Short summer cut','Sensitive skin on belly','Wiggly for nails, file instead','Keep tail full','Rescue, needs a calm start'])});clients.push(c)});
+const jordan=clients[0];jordan.card=true;jordan.pref='Text + email';jordan.pets=[{id:pid++,name:'Biscuit',breed:4,vax:'ok',notes:'Teddy face, 1 inch body, ears rounded. Photo on file.'}];
+allPetsInit();
+function allPetsInit(){clients.forEach(c=>c.pets.forEach(p=>{p.cyc=pick([4,6,6,8]);p.last=dkey(addDays(TODAY,-(10+Math.floor(rnd()*70))));
+ p.vexp=p.vax==='expired'?dkey(addDays(TODAY,-(3+Math.floor(rnd()*40)))):p.vax==='missing'?null:dkey(addDays(TODAY,rnd()<.22?4+Math.floor(rnd()*26):40+Math.floor(rnd()*300)))}))}
+const allPets=()=>clients.flatMap(c=>c.pets.map(p=>({c,p})));
+const cOf=id=>clients.find(c=>c.id===id);const petOf=a=>cOf(a.cid).pets.find(p=>p.id===a.pid);
+function mk(c,p,date,time,svc,status,pay){const a={id:aid++,cid:c.id,pid:p.id,date,time,groomer:'julie',breed:p.breed,svc,len:Math.floor(rnd()*4),addons:rnd()>.7?[pick(['teeth','shed'])]:[],status,flea:rnd()>.08,photo:svc===1&&rnd()>.35,agreed:status>0,pay,taxi:rnd()<.3?pick(['pick','drop','both','both']):'none'};if(a.taxi!=='none')a.addr=(100+Math.floor(rnd()*3800))+' '+pick(STREETS);a.price=priceOf(a);appts.push(a);return a}
+const days=[];for(let i=10;i>=1;i--)days.push(prevBiz(TODAY,i));days.push(TODAY);nextBiz(addDays(TODAY,1),5).forEach(d=>days.push(d));
+const used=new Set();
+days.forEach(d=>{const k=dkey(d),past=d<TODAY,isT=k===TK;const n=isT?7:5+Math.floor(rnd()*3);for(let ix=0;ix<n;ix++){const cp=pick(allPets());if(cp.c===jordan||used.has(k+cp.p.id))continue;used.add(k+cp.p.id);
+ const st=past?6:isT?[6,5,4,3,1,1,0][ix]??0:0;
+ let pay={status:'paid',method:pick(['Card on file','Visa','Cash','Pay link']),on:k};
+ if(past&&rnd()<.14)pay={status:rnd()>.5?'overdue':'pending',method:null,sent:rnd()>.5?1:0};
+ if(!past)pay={status:'pending',method:null};
+ if(isT&&st>=5&&rnd()>.4)pay={status:'paid',method:'Card on file',on:k};
+ mk(cp.c,cp.p,k,SLOTS[Math.min(4,Math.floor(ix/1.6))],cp.p.breed===5?0:pick([0,1,1,2]),st,pay)}});
+jordan.pets[0].cyc=6;jordan.pets[0].vexp=dkey(addDays(TODAY,26));
+const jA=mk(jordan,jordan.pets[0],TK,'7:30',1,1,{status:'pending',method:null});jA.addons=['teeth'];jA.price=priceOf(jA);jA.taxi='both';jA.addr='7140 E 68th Pl';jA.price=priceOf(jA);jA.flea=true;jA.photo=true;jA.len=3;jA.agreed=true;
+const p2=dkey(prevBiz(TODAY,30));const jo=mk(jordan,jordan.pets[0],p2,'7:30',1,6,{status:'paid',method:'Card on file',on:p2});jo.photo=true;
+appts.filter(a=>a.status>=5).forEach(a=>reports.push({aid:a.id,mats:'None',skin:'Healthy',nails:'Trimmed and filed',issue:'',note:'Calm the whole visit. Style notes saved.'}));
+reports.push({aid:jo.id,mats:'Light tangles behind ears, brushed out',skin:'Healthy',nails:'Trimmed and filed',issue:'',note:'Teddy face, 1 inch body as in your photo.'});
+const now=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+function log(cid,kind,body,state='sent',when,from='salon'){msgs.unshift({cid,kind,body,state,when:when||('Today '+now()),ch:cOf(cid).pref.startsWith('Text')?'Text':'Email',from})}
+/* queue: one groomer works dogs in drop-off order */
+const NOWM=t2m('10:30');/* demo clock: mid-morning */
+function queue(k){const l=appts.filter(a=>a.date===k&&a.status<6).sort((a,b)=>t2m(a.time)-t2m(b.time)||a.id-b.id);let t=k===TK?NOWM:t2m('6:45');l.forEach(a=>{if(a.status>=5){a.eta=null;return}const b=BREEDS[a.breed],d=dur(b,a.svc);t=Math.max(t,t2m(a.time)+15)+(a.status>=2?Math.round(d*(5-a.status)/4):d);a.eta=Math.min(t,t2m('5:30'))});return l}
+queue(TK).forEach((a,i)=>{const p=petOf(a);log(a.cid,'Reminder',`${p.name} is booked for drop-off at ${a.time} today. Please bring vaccine records if they are not on file.`,'sent','Today 8:00 am');if(a.status===5)log(a.cid,'Ready',`${p.name} is ready! Report card is in your account. Pick up by 6:00 pm.`,'sent','Today 12:20 pm')});
+const tmw=nextBiz(addDays(TODAY,1),1)[0];
+appts.filter(a=>a.date===dkey(tmw)).forEach(a=>{const p=petOf(a);log(a.cid,'Prep',`${p.name}'s groom is tomorrow, drop-off ${a.time}. Reply with any change to the cut.`,'scheduled','Today 5:00 pm')});
+appts.filter(a=>a.pay.status==='overdue').forEach(a=>log(a.cid,'Payment',`Reminder: ${money(a.price)} is due for ${petOf(a).name}'s visit on ${fmtD(fromKey(a.date))}. Pay here: pay.aurora.demo/${a.id}`,'sent','Yesterday 10:00 am'));
+log(clients[5].id,'Inbox',`Hi! Can ${clients[5].pets[0].name} get the same cut as last time but shorter on the ears?`,'sent','Today 9:12 am','client');
+log(clients[9].id,'Inbox','Running 15 min late for drop-off, sorry!','sent','Today 9:48 am','client');
+appts.filter(a=>a.status===6).forEach(a=>{const p=petOf(a);if(!p.last||a.date>p.last)p.last=a.date});
+[['Laura Hayes','Max',0,-9],['Tim Brooks','Sophie',4,-3],['Kate Nolan','Buddy',2,-1],['Jim Carter','Lucy',1,0],['Ann Webb','Riley',4,2],['Paul Gray','Zoe',3,4],['Nina Fox','Jack',0,6],['Sam Hale','Cooper',5,9],['Eva Lund','Ginger',1,12]].forEach(([n,pn,br,d],i)=>{const cyc=[4,6,8][i%3];clients.push({id:cid++,name:n,phone:'(918) 555-'+String(3100+i*37),pref:'Text',card:i%2===0,pets:[{id:pid++,name:pn,breed:br,vax:'ok',notes:'Regular, same cut each time',cyc,last:dkey(addDays(TODAY,d-cyc*7)),vexp:dkey(addDays(TODAY,60+i*20))}]})});
+const RUNS=12;let inId=0;
+const INTAKE=[
+ {kind:'Grooming',name:'Pam M.',phone:'(918) 555-0418',pet:'Bella',breed:'Bolognese',vax:'up',rules:true,when:'Today 7:42 am',note:'Rare breed; asked on Facebook who can groom her coat.',st:'new'},
+ {kind:'Both',name:'Chris Dalton',phone:'(918) 555-0921',pet:'Tank',breed:'Pit bull mix (rescue)',vax:'vet',rules:true,when:'Today 6:58 am',note:'Rescue, a bit shy with dryers.',st:'new'},
+ {kind:'Boarding',name:'Megan Lowry',phone:'(918) 555-0377',pet:'Ollie and Pip',breed:'Two Shih Tzus',vax:'up',rules:true,when:'Yesterday 8:15 pm',note:'Christmas week, 5 nights, same run.',st:'new',bIn:null,bN:5},
+ {kind:'Grooming',name:'Dana Wells',phone:'(918) 555-0154',pet:'Moose',breed:'Bernedoodle puppy',vax:'up',rules:true,when:'Yesterday 3:02 pm',note:'First groom ever.',st:'approved'},
+ {kind:'Boarding',name:'Ray Ortiz',phone:'(918) 555-0702',pet:'Duke',breed:'German Shepherd',vax:'vet',rules:true,when:'Mon 10:20 am',note:'New Year, 3 nights. Was at another boarding place last week.',st:'wait'}].map(x=>({...x,id:++inId}));
+INTAKE[2].bIn=dkey(addDays(TODAY,6));
+const BOARD=[];[[1,-3,3,'Own food, twice a day',''],[4,-1,3,'Holistic lamb & rice','Thyroid pill with breakfast'],[6,0,4,'Own food','Nervous at night, leave radio on'],[8,-2,2,'Own food, small meals',''],[10,0,2,'Holistic salmon',''],[12,-4,5,'Own food','Senior, soft bed'],[14,1,3,'Own food',''],[2,2,4,'Holistic lamb & rice',''],[5,3,6,'Own food','Allergic to chicken'],[9,5,3,'Own food',''],[15,6,7,'Own food',''],[16,6,5,'Holistic salmon',''],[17,7,4,'Own food',''],[13,8,2,'Own food','']].forEach(([ci,i,n,f,nt],k)=>{const c=clients[ci],p=c.pets[0];BOARD.push({id:k+1,cid:c.id,pid:p.id,in:dkey(addDays(TODAY,i)),out:dkey(addDays(TODAY,i+n)),food:f,notes:nt,ph:i<0&&k%2===0})});
+[[3,'Next opening'],[7,'Early drop-off'],[11,'This week']].forEach(([i,w])=>waitlist.push({cid:clients[i].id,pet:clients[i].pets[0].name,w,offered:false}));
+
+/* real review data (Google, read Dec 2026) */
+const GSTARS=[10,2,2,0,102];
+const REVIEWS=[
+ {s:5,theme:'Julie and her staff',sum:'Superior dog care, grooming and boarding; owners trust Julie completely. Julie is named in 47 of 116 reviews.',ok:1},
+ {s:5,theme:'First visit, perfect cut',sum:'Two very messy dogs came home with perfect cuts, soft and clean, and the owner got updates and a video during the visit.',ok:1},
+ {s:5,theme:'30 years of loyalty',sum:'Clients who have come for 10 to 30 years: "the cleanest place you will ever find".',ok:1},
+ {s:1,theme:'Treated rudely on the phone',sum:'Called to ask about boarding two dogs and felt spoken down to; decided not to book.',ok:0},
+ {s:1,theme:'Calls not returned',sum:'Called 3 times with no call back, told they were too busy to schedule.',ok:0},
+ {s:1,theme:'Turned away, no reason given',sum:'On Yelp: told on the phone they were not taking new dogs, and another owner was refused a quote.',ok:0},
+ {s:1,theme:'Dog came home scared',sum:'Owner felt a health issue was ignored and found comb marks after the visit (5 years ago).',ok:0}];
+const PAINS=[
+ ['Website is dead','aurorakennel.net, still linked from Facebook, Yelp and directories, now redirects to an unrelated site.','A real website with the 1968 → Westminster story, services, prices and hours','site'],
+ ['Phone-only booking','Every booking is by phone; the latest Facebook post says "by appointment only". Reviews mention 3 calls with no call back and a waiting list.','Online booking with live openings, waitlist and instant confirmation','book'],
+ ['New owners turned away on the phone','Several reviews (Google and Yelp) describe being told "not taking new dogs", refused a quote, or feeling talked down to on the phone.','A written new-client request with a friendly, templated reply: approve, waitlist or a kind no','admin'],
+ ['House rules cause friction','Vaccines, bath on arrival and the two-week rule are strict and only explained over the phone; one reviewer had to defend the boarding refusal for the owner.','Rules shown up front on the website, booking and request forms','site'],
+ ['Boarding is hidden','Boarding is half the business but there are no dates, prices or availability anywhere online.','Boarding request with open runs and an example estimate; a boarding board in the admin','site'],
+ ['No reminders','Grooms, vaccines and appointments rely on owners remembering.','Groom-due, vaccine-expiry and day-before texts, managed in the admin','admin'],
+ ['Owners want updates','Happy reviews praise the photo and video updates; unhappy ones say they were not told what happened.','Ready text with report card; daily photo for boarders','portal'],
+ ['Early drop-off is hard for working owners','Drop-off runs 6:30–9:00 am and pickup by 6 pm; owners who work cannot always make both. (Suggestion, not a complaint in reviews.)','Optional pickup and drop-off van for grooming and boarding, with ETA texts','site'],
+ ['Hours differ between listings','Google: 7 days 6:30 am–6 pm. Birdeye and others: Mon–Thu 9–6. Old listings say Tue–Fri.','One set of hours on the website and booking page','site'],
+ ['Strengths to lead with','4.6 from 116 Google reviews (102 five-star); Julie by name; spotless, quiet kennel; show-dog grooming; 55+ years; Westminster 2023.','Every section of the website is built around these','site']];
+
+/* router */
+const VIEWS=['admin','site','book','portal','research'];
+function go(v){if(!VIEWS.includes(v))v='admin';document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));R[v]();if(!tour.on)scrollTo(0,0)}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+const B=(t,c='')=>`<span class="badge ${c}">${t}</span>`;
+const STC=['','info','info','info','info','ok',''];
+const NEXT=['Check in','Start bath','Start drying','Start haircut','Mark ready','Picked up'];
+const VAX={ok:['Vaccines ok','ok'],missing:['Vaccines missing','bad'],expired:['Vaccine expired','warn']};
+
+/* ============ ADMIN ============ */
+let sub='today',payF='due',msgF='all',cq='',pq='';
+const SUBS=[['today','Today','i-cal'],['intake','New clients','i-users'],['board','Boarding','i-cal'],['remind','Reminders','i-bolt'],['customers','Customers','i-users'],['payments','Payments','i-pay'],['messages','Messages','i-msg'],['reviews','Reviews','i-star'],['auto','Automations','i-bolt']];
+const due=()=>appts.filter(a=>a.pay.status!=='paid'&&(a.date<TK||(a.date===TK&&a.status>=5)));
+const inbox=()=>msgs.filter(m=>m.from==='client'&&!m.done);
+function admin(){const dn=due().length,ib=inbox().length;
+ $('#side').innerHTML=`<div class="brand"><div><span>Location</span><b>South Tulsa</b></div></div>`+SUBS.map(([k,l,ic])=>`<button data-s="${k}" class="${sub===k?'on':''}"><svg><use href="#${ic}"/></svg>${l}${k==='payments'&&dn?`<span class="ct">${dn}</span>`:''}${k==='messages'&&ib?`<span class="ct">${ib}</span>`:''}${k==='intake'&&INTAKE.filter(x=>x.st==='new').length?`<span class="ct">${INTAKE.filter(x=>x.st==='new').length}</span>`:''}${k==='remind'&&gDue().filter(x=>x.d<=7).length?`<span class="ct">${gDue().filter(x=>x.d<=7).length}</span>`:''}</button>`).join('')+`<div class="me"><div class="av">JM</div><div>Julie Mueller<br><span class="mut">Owner</span></div></div>`;
+ const title=SUBS.find(s=>s[0]===sub)[1];
+ $('#top').innerHTML=`<div><h1>${title}</h1><div class="mut sm">${fmtD(TODAY)} · open 6:30 am–6:00 pm</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="sr"><svg><use href="#i-search"/></svg><input id="gsearch" placeholder="Search owners or dogs" aria-label="Search owners or dogs"></div>${sub==='today'?'<button class="btn" id="closeDay">Close a day</button>':''}<a class="btn p" href="#book">New booking</a></div>`;
+ $('#gsearch').onkeydown=e=>{if(e.key==='Enter'){cq=e.target.value;sub='customers';admin()}};
+ const cd=$('#closeDay');if(cd)cd.onclick=openClose;
+ ({today:aToday,intake:aIntake,board:aBoard,remind:aRemind,customers:aCust,payments:aPay,messages:aMsg,reviews:aRev,auto:aAuto})[sub]()}
+function vanRows(){const l=[];appts.filter(a=>a.date===TK&&a.taxi&&a.taxi!=='none').forEach(a=>{const p=petOf(a);
+ if(a.taxi!=='drop')l.push({a,k:'in',t:t2m(a.time)-20,lab:'Pick up',done:a.status>=1||a.vin});
+ if(a.taxi!=='pick')l.push({a,k:'out',t:a.status>=5?NOWM+15:(a.eta||t2m('2:00'))+15,lab:'Drop home',done:a.status>=6||a.vout})});
+ l.sort((x,y)=>x.t-y.t);return l.map(r=>{const p=petOf(r.a);return `<div class="rw sm"><div style="flex:1"><b>${m2t(r.t)}</b> · ${r.lab} <b>${esc(p.name)}</b><br><span class="mut">${esc(r.a.addr||'')} · ${esc(cOf(r.a.cid).name)}</span></div>${r.done?B('Done','ok'):r.k==='out'&&r.a.status<5?B('After groom'):`<button class="btn sm" data-van="${r.a.id}|${r.k}">${r.k==='in'?'On our way':'Out for drop-off'}</button>`}</div>`}).join('')||'<div class="empty">No pickups today.</div>'}
+function prepCell(a){const p=petOf(a),o=[];
+ if(a.taxi&&a.taxi!=='none')o.push(B('🚐 '+({pick:'Pickup',drop:'Drop-off',both:'Pickup + drop-off'})[a.taxi],'info'));
+ o.push(B(...VAX[p.vax]));
+ o.push(a.flea?B('Flea ok','ok'):B('Flea not confirmed','warn'));
+ if(a.svc===1)o.push(a.photo?B('Style photo','pri'):B('No photo'));
+ if(a.svc===1)o.push(a.agreed?B('Cut agreed','ok'):B('Confirm cut at check-in','warn'));
+ if(p.solo)o.push(B('Keep solo','warn'));
+ const rp=reports.find(r=>r.aid===a.id);if(rp&&rp.issue)o.push(B('Incident','bad'));
+ return `<div class="prep">${o.join('')}</div>`}
+function sched(a,i){const c=cOf(a.cid),p=petOf(a),b=BREEDS[a.breed];
+ return `<tr><td class="nw"><b>#${i+1}</b><br><span class="mut sm">in ${a.time}</span></td><td><b>${esc(p.name)}</b> <span class="mut sm">${esc(b.n)}</span><br><span class="sm">${esc(c.name)}</span></td><td>${SVC[a.svc]}<br><span class="mut sm">${a.svc===1?LENGTHS[a.len]:''}</span></td><td>${prepCell(a)}</td><td>${B(STAT[a.status],STC[a.status])}<br><span class="mut sm">${a.status>=5?'done':'ready ~'+m2t(a.eta)}</span></td><td class="n">${a.status<6?`<button class="btn sm ${a.status===4?'p':''}" data-adv="${a.id}">${NEXT[a.status]}</button>`:''}</td></tr>`}
+function msgRow(m){return `<div class="rw"><div style="flex:1"><div class="sm"><b>${esc(cOf(m.cid).name)}</b> <span class="mut">· ${m.from==='client'?'from owner':m.kind} · ${m.state==='sent'?'':'scheduled '}${esc(m.when)}</span></div><div class="sm">${esc(m.body)}</div></div>${m.from==='client'&&!m.done?`<button class="btn sm" data-reply="${msgs.indexOf(m)}">Reply</button>`:''}</div>`}
+function aToday(){const all=appts.filter(a=>a.date===TK),q=queue(TK),done=all.filter(a=>a.status===6),d=due();
+ const inRoom=all.filter(a=>a.status>=1&&a.status<6);
+ $('#work').innerHTML=`<div class="kpis" id="kpi"><div class="panel kpi"><span>Dogs today</span><b>${all.length} <span class="mut sm">of ${CAP}</span></b></div><div class="panel kpi"><span>In the kennel</span><b>${inRoom.length}</b></div><div class="panel kpi"><span>Ready for pickup</span><b>${all.filter(a=>a.status===5).length}</b></div><div class="panel kpi"><span>Expected today</span><b>${money(all.reduce((s,a)=>s+a.price,0))}</b></div><div class="panel kpi"><span>Payments due</span><b>${money(d.reduce((s,a)=>s+a.price,0))}</b></div></div>
+ <div class="split"><div class="panel" id="tList"><div class="ph"><h3>Grooming queue</h3><div style="display:flex;gap:8px;align-items:center"><span class="mut sm">${done.length} picked up</span><button class="btn sm" id="sendEta">Text ETAs to owners</button></div></div><div class="scroll"><table class="stack"><thead><tr><th>Queue</th><th>Dog / owner</th><th>Service</th><th>Checks</th><th>Status</th><th></th></tr></thead><tbody>${q.map(sched).join('')||'<tr><td colspan="6" class="mut">Nobody in the queue.</td></tr>'}</tbody></table></div></div>
+ <div class="stackp">
+  <div class="panel" id="tVan"><div class="ph"><h3>🚐 Pickups &amp; drop-offs</h3>${B(all.filter(a=>a.taxi&&a.taxi!=='none').length+' dogs today','info')}</div>${vanRows()}<div class="empty" style="border-top:1px solid var(--ln)">Within about 8 miles of the kennel. Owners get an "on our way" text with an ETA.</div></div>
+  <div class="panel" id="tRoom"><div class="ph"><h3>In the kennel</h3>${B(inRoom.length+' of '+CAP,inRoom.length>=CAP?'bad':'ok')}</div>${inRoom.map(a=>{const p=petOf(a);return `<div class="rw sm"><div style="flex:1"><b>${esc(p.name)}</b> <span class="mut">${esc(BREEDS[a.breed].n)}</span><br><span class="mut">${a.status>=3?'Bathed, waiting for pickup':'Waiting their turn'}</span></div><div class="prep">${B(...VAX[p.vax])}${p.solo?B('Solo','warn'):''}</div></div>`}).join('')||'<div class="empty">No dogs in the kennel.</div>'}<div class="empty" style="border-top:1px solid var(--ln)">Bathed dogs wait in the clean area until pickup.</div></div>
+  <div class="panel" id="tIn"><div class="ph"><h3>Inbox</h3>${B(inbox().length+' new',inbox().length?'pri':'')}</div>${inbox().map(msgRow).join('')||'<div class="empty">No new messages.</div>'}</div>
+  <div class="panel" id="tPay"><div class="ph"><h3>Payments due</h3><button class="btn sm" data-s="payments">View all</button></div>${d.slice(0,4).map(a=>`<div class="rw"><div style="flex:1" class="sm"><b>${esc(cOf(a.cid).name)}</b> <span class="mut">· ${esc(petOf(a).name)}</span><br><span class="mut">${fmtD(fromKey(a.date))}</span> ${a.pay.status==='overdue'?B('Overdue','bad'):B('Due','warn')}</div><b class="nw">${money(a.price)}</b><button class="btn sm" data-payrem="${a.id}">Remind</button></div>`).join('')||'<div class="empty">Nothing due.</div>'}</div>
+  <div class="panel"><div class="ph"><h3>Waitlist</h3><span class="mut sm">${waitlist.filter(w=>!w.offered).length} waiting</span></div>${waitlist.map((w,i)=>`<div class="rw"><div style="flex:1" class="sm"><b>${esc(cOf(w.cid).name)}</b> <span class="mut">· ${esc(w.pet)}</span><br><span class="mut">${esc(w.w)}</span></div>${w.offered?B('Offered','ok'):`<button class="btn sm" data-offer="${i}">Offer slot</button>`}</div>`).join('')}</div>
+ </div></div>`;
+ $('#sendEta').onclick=()=>{const Q=queue(TK),l=Q.filter(a=>a.status<5);l.forEach(a=>log(a.cid,'ETA',`${petOf(a).name} is #${Q.indexOf(a)+1} in today's queue. Estimated ready around ${m2t(a.eta)}. We'll text when done.`));toast(l.length+' owners got their estimated ready time');admin()}}
+function aCust(){const rows=clients.filter(c=>!cq||(c.name+c.phone+c.pets.map(p=>p.name).join(' ')).toLowerCase().includes(cq.toLowerCase())).map(c=>{const my=appts.filter(a=>a.cid===c.id);const last=my.filter(a=>a.date<TK||a.status===6).sort((a,b)=>a.date<b.date?1:-1)[0];const next=my.filter(a=>a.date>=TK&&a.status<6).sort((a,b)=>a.date>b.date?1:-1)[0];const bal=my.filter(a=>a.pay.status!=='paid'&&(a.date<TK||a.status>=5)).reduce((s,a)=>s+a.price,0);const spent=my.filter(a=>a.pay.status==='paid').reduce((s,a)=>s+a.price,0);
+ return `<tr><td><b>${esc(c.name)}</b><br><span class="mut sm">${esc(c.phone)}</span></td><td>${c.pets.map(p=>`<b>${esc(p.name)}</b> <span class="mut sm">${esc(BREEDS[p.breed].n)}</span> ${B(...VAX[p.vax])}<br><span class="sm mut">${esc(p.notes)}</span>`).join('<br>')}</td><td class="nw">${last?fmtD(fromKey(last.date)):'—'}</td><td class="nw">${next?fmtD(fromKey(next.date))+', '+next.time:`<button class="btn sm" data-rebook="${c.id}">Send rebook text</button>`}</td><td>${esc(c.pref)}${c.card?'<br>'+B('Card on file'):''}</td><td class="n">${money(spent)}</td><td class="n">${bal?B(money(bal),'bad'):'<span class="mut">$0</span>'}</td></tr>`}).join('');
+ $('#work').innerHTML=`<div class="panel" id="cTable"><div class="ph"><input id="cq" placeholder="Filter by owner, phone or dog" value="${esc(cq)}" aria-label="Filter customers" style="max-width:300px"><span class="mut sm">${clients.length} owners · ${allPets().length} dogs · ${allPets().filter(x=>x.p.vax!=='ok').length} need vaccine records</span></div><div class="scroll"><table class="stack"><thead><tr><th>Owner</th><th>Dogs, vaccines and style notes</th><th>Last visit</th><th>Next visit</th><th>Reminders</th><th class="n">Paid to date</th><th class="n">Balance</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="mut">No match.</td></tr>'}</tbody></table></div></div>`;
+ const q=$('#cq');q.oninput=()=>{cq=q.value;const p=q.selectionStart;aCust();const n=$('#cq');n.focus();n.setSelectionRange(p,p)}}
+function aPay(){const all=appts.filter(a=>a.date<=TK).sort((a,b)=>a.date<b.date?1:-1),paid=all.filter(a=>a.pay.status==='paid'),d=due(),od=d.filter(a=>a.pay.status==='overdue'),wk=dkey(prevBiz(TODAY,5));
+ let list=payF==='due'?d:payF==='overdue'?od:payF==='paid'?paid:all;if(pq)list=list.filter(a=>(cOf(a.cid).name+petOf(a).name).toLowerCase().includes(pq.toLowerCase()));
+ $('#work').innerHTML=`<div class="kpis"><div class="panel kpi"><span>Collected this week</span><b>${money(paid.filter(a=>a.date>wk).reduce((s,a)=>s+a.price,0))}</b></div><div class="panel kpi"><span>Collected, last 3 weeks</span><b>${money(paid.reduce((s,a)=>s+a.price,0))}</b></div><div class="panel kpi"><span>Due (${d.length})</span><b>${money(d.reduce((s,a)=>s+a.price,0))}</b></div><div class="panel kpi"><span>Overdue (${od.length})</span><b style="color:var(--bad)">${money(od.reduce((s,a)=>s+a.price,0))}</b></div></div>
+ <div class="panel"><div class="ph" style="border:0;padding-bottom:0"><div class="tabs2" style="margin:0;border:0">${[['due','Due'],['overdue','Overdue'],['paid','Paid'],['all','All payments']].map(([k,l])=>`<button data-pf="${k}" class="${payF===k?'on':''}">${l}</button>`).join('')}</div><button class="btn sm p" id="remAllPay">Send pay links to all unpaid</button></div>
+ <div class="ph" style="border-top:1px solid var(--ln)"><input id="pq" placeholder="Filter by owner or dog" value="${esc(pq)}" aria-label="Filter payments" style="max-width:300px"><span class="mut sm">Card on file is charged at pickup</span></div>
+ <div class="scroll" id="pTable"><table class="stack"><thead><tr><th>Date</th><th>Owner</th><th>Service</th><th>Status</th><th>Method</th><th class="n">Amount</th><th></th></tr></thead><tbody>${list.map(a=>`<tr><td class="nw">${fmtD(fromKey(a.date))}</td><td><b>${esc(cOf(a.cid).name)}</b><br><span class="mut sm">${esc(petOf(a).name)}</span></td><td>${SVC[a.svc]}</td><td>${a.pay.status==='paid'?B('Paid','ok'):a.pay.status==='overdue'?B('Overdue','bad'):B('Due','warn')}${a.pay.sent?`<br><span class="mut sm">reminded ×${a.pay.sent}</span>`:''}</td><td>${a.pay.method||'—'}</td><td class="n"><b>${money(a.price)}</b></td><td class="n">${a.pay.status!=='paid'?`<button class="btn sm" data-payrem="${a.id}">Remind</button> <button class="btn sm" data-paid="${a.id}">Mark paid</button>`:'<span class="mut sm">Receipt sent</span>'}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Nothing here.</td></tr>'}</tbody></table></div></div>`;
+ const q=$('#pq');q.oninput=()=>{pq=q.value;const p=q.selectionStart;aPay();const n=$('#pq');n.focus();n.setSelectionRange(p,p)}}
+function aMsg(){const list=msgs.filter(m=>msgF==='all'||(msgF==='inbox'?m.from==='client':msgF==='scheduled'?m.state==='scheduled':m.kind==='Payment'));
+ $('#work').innerHTML=`<div class="panel" id="mList"><div class="ph" style="padding-bottom:0;border:0"><div class="tabs2" style="margin:0;border:0">${[['all','All'],['inbox','From owners'],['scheduled','Scheduled'],['payment','Payment']].map(([k,l])=>`<button data-mf="${k}" class="${msgF===k?'on':''}">${l}</button>`).join('')}</div><button class="btn sm" data-s="auto">Automations</button></div>
+ <div class="scroll" style="border-top:1px solid var(--ln)"><table class="stack"><thead><tr><th>When</th><th>Owner</th><th>Type</th><th>Message</th><th></th></tr></thead><tbody>${list.map(m=>`<tr><td class="nw">${esc(m.when)}</td><td><b>${esc(cOf(m.cid).name)}</b></td><td>${m.from==='client'?B('From owner','pri'):B(m.kind,m.state==='scheduled'?'warn':'')}</td><td>${esc(m.body)}</td><td class="n">${m.from==='client'&&!m.done?`<button class="btn sm" data-reply="${msgs.indexOf(m)}">Reply</button>`:m.state==='scheduled'?'<span class="mut sm">scheduled</span>':'<span class="mut sm">sent · '+m.ch.toLowerCase()+'</span>'}</td></tr>`).join('')}</tbody></table></div></div>`}
+function aRev(){const tot=GSTARS.reduce((a,b)=>a+b,0),mx=Math.max(...GSTARS);
+ $('#work').innerHTML=`<div class="kpis"><div class="panel kpi"><span>Google rating</span><b>4.6 <span class="mut sm">(${tot})</span></b></div><div class="panel kpi"><span>Julie named in</span><b>47 <span class="mut sm">reviews</span></b></div><div class="panel kpi"><span>1–2 star reviews</span><b style="color:var(--bad)">12</b></div><div class="panel kpi"><span>Last 12 months</span><b>20 <span class="mut sm">reviews</span></b></div></div>
+ <div class="split"><div class="panel" id="rvList"><div class="ph"><h3>Reviews and reply drafts</h3><button class="btn sm p" id="askRev">Request reviews from today's clients</button></div>${REVIEWS.map((r,i)=>`<div class="rw" style="display:block"><div class="sm">${'★'.repeat(r.s)}<span class="mut">${'★'.repeat(5-r.s)}</span> ${B(r.theme,r.ok?'ok':'bad')}</div><div style="margin:4px 0">${r.sum}</div>${r.reply?`<div class="reply"><b>Draft reply</b><br>${esc(r.reply)}<br><span class="mut">Post from Google Business Profile once it's connected.</span></div>`:`<button class="btn sm" data-rv="${i}">Draft reply</button>`}</div>`).join('')}<div class="empty">Summarised from Google, not quoted.</div></div>
+ <div class="panel"><div class="ph"><h3>Star breakdown</h3><span class="mut sm">Google</span></div><div class="pb bars">${[5,4,3,2,1].map(s=>`<div><span>${s}★</span><i class="${s<=2?'lo':''}" style="width:${Math.max(2,GSTARS[s-1]/mx*100)}%"></i><span class="n">${GSTARS[s-1]}</span></div>`).join('')}<p class="mut sm" style="margin-top:12px">102 of 116 are 5 stars. Almost every 1-star review is about the phone, not the grooming.</p></div></div></div>`}
+/* ---- Aurora: groom-due, intake, boarding ---- */
+const dDiff=k=>Math.round((fromKey(k)-TODAY)/864e5);
+function gDue(){return allPets().map(({c,p})=>{p.last=p.last||TK;p.cyc=p.cyc||6;const due=dkey(addDays(fromKey(p.last),p.cyc*7));return {c,p,due,d:dDiff(due),bk:appts.some(a=>a.cid===c.id&&a.pid===p.id&&a.date>=TK&&a.status<6)}}).filter(x=>!x.bk).sort((a,b)=>a.d-b.d)}
+function vDue(){return allPets().filter(({p})=>p.vax!=='ok'||(p.vexp&&dDiff(p.vexp)<=30)).map(({c,p})=>({c,p,d:p.vexp?dDiff(p.vexp):null})).sort((a,b)=>(a.d??-999)-(b.d??-999))}
+function nextOpen(){for(const d of nextBiz(addDays(TODAY,1),10)){const k=dkey(d),sl=slotsFor(k);for(const t of SLOTS)if(sl[t])return fmtD(d)+' '+t+' am'}return 'next week'}
+const IST={new:['New','pri'],approved:['Approved','ok'],wait:['Waitlist','warn'],declined:['Replied: not a fit','']};
+function aIntake(){const nw=INTAKE.filter(x=>x.st==='new');
+ $('#work').innerHTML=`<div class="kpis"><div class="panel kpi"><span>New requests</span><b>${nw.length}</b></div><div class="panel kpi"><span>Approved this week</span><b>${INTAKE.filter(x=>x.st==='approved').length+6}</b></div><div class="panel kpi"><span>On the waitlist</span><b>${INTAKE.filter(x=>x.st==='wait').length+waitlist.filter(w=>!w.offered).length}</b></div><div class="panel kpi"><span>Answered within a day</span><b>100%</b></div></div>
+ <div class="split"><div class="panel" id="inList"><div class="ph"><h3>New-client and boarding requests</h3><span class="mut sm">Every request gets a written answer</span></div>${INTAKE.map(x=>`<div class="rw" style="align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:230px"><div><b>${esc(x.pet)}</b> <span class="mut sm">${esc(x.breed)}</span> ${B(x.kind,'info')} ${B(...IST[x.st])}</div><div class="sm" style="margin:3px 0">${esc(x.name)} · ${esc(x.phone)} <span class="mut">· ${esc(x.when)}</span></div><div class="sm mut">${esc(x.note)}${x.bIn?' · from '+fmtD(fromKey(x.bIn)):''}</div><div class="prep" style="margin-top:6px">${x.vax==='up'?B('Vaccines uploaded','ok'):B('Vet asked for records','warn')}${x.rules?B('Read house rules','ok'):''}${/another|last week/i.test(x.note)?B('Check two-week rule','warn'):''}</div></div>${x.st==='new'?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm p" data-ia="${x.id}">Approve &amp; offer time</button><button class="btn sm" data-iw="${x.id}">Waitlist</button><button class="btn sm" data-idc="${x.id}">Not a fit</button></div>`:''}</div>`).join('')}</div>
+ <div class="stackp"><div class="panel"><div class="ph"><h3>Reply templates</h3></div><div class="pb sm"><p><b>Approve</b><br>Hi! We'd love to meet {dog}. Our next opening is {time}. Reply YES to book, or pick a time online.</p><p><b>Waitlist</b><br>We're full those days, so {dog} is on our waitlist. We'll text you the moment a spot opens.</p><p style="margin:0"><b>Not a fit</b><br>Thank you for thinking of us. We can't take {dog} right now because {reason}. Here's why we ask: {rule}.</p></div></div>
+ <div class="panel"><div class="ph"><h3>Why this matters</h3></div><div class="pb sm">Most of Aurora's 1-star reviews are about phone calls: no call back, "not taking new dogs" with no reason, or feeling talked down to. A written, friendly answer to every request fixes that.</div></div></div></div>`}
+function intakeClient(x){let c=clients.find(c=>c.phone===x.phone);if(!c){c={id:cid++,name:x.name,phone:x.phone,pets:[{id:pid++,name:x.pet,breed:1,vax:x.vax==='up'?'ok':'missing',notes:x.breed+'. '+x.note,cyc:6,last:TK,vexp:x.vax==='up'?dkey(addDays(TODAY,200)):null}],pref:'Text',card:false};clients.unshift(c)}return c}
+function aBoard(){const tn=BOARD.filter(b=>b.in<=TK&&b.out>TK),ins=BOARD.filter(b=>b.in===TK),outs=BOARD.filter(b=>b.out===TK),req=INTAKE.filter(x=>x.st==='new'&&x.kind!=='Grooming');
+ const days=Array.from({length:14},(_,i)=>addDays(TODAY,i));
+ const row=b=>{const c=cOf(b.cid),p=c.pets.find(x=>x.id===b.pid);return `<tr><td><b>${esc(p.name)}</b><br><span class="mut sm">${esc(c.name)}</span><br>${B(...VAX[p.vax])}</td><td class="nw">${fmtD(fromKey(b.in))}<br><span class="mut sm">to ${fmtD(fromKey(b.out))}</span></td><td>${esc(b.food)}</td><td>${b.notes?B(esc(b.notes),'warn'):'<span class="mut">—</span>'}</td><td class="n">${b.in>TK?B('Arrives '+fmtD(fromKey(b.in)).split(', ')[1]):b.ph?B('Photo sent','ok'):`<button class="btn sm" data-bph="${b.id}">Send photo</button>`}</td></tr>`};
+ $('#work').innerHTML=`<div class="kpis"><div class="panel kpi"><span>Boarders tonight</span><b>${tn.length} <span class="mut sm">of ${RUNS} runs</span></b></div><div class="panel kpi"><span>Arriving today</span><b>${ins.length}</b></div><div class="panel kpi"><span>Going home today</span><b>${outs.length}</b></div><div class="panel kpi"><span>Requests waiting</span><b>${req.length}</b></div></div>
+ <div class="panel" id="bdOcc" style="margin-bottom:16px"><div class="ph"><h3>Runs used, next 14 nights</h3><span class="mut sm">${RUNS} runs · full nights turn red</span></div><div class="pb"><div class="occ">${days.map(d=>{const k=dkey(d),n=RUNS-runsFree(k);return `<div title="${fmtD(d)}: ${n} of ${RUNS}"><span class="ob"><i style="height:${Math.max(6,n/RUNS*100)}%;background:${n>=RUNS?'var(--bad)':n>=RUNS-2?'#f5c451':'#a99cf3'}"></i></span><b>${n}</b><small>${fmtD(d).split(',')[0]}<br>${d.getDate()}</small></div>`}).join('')}</div></div></div>
+ <div class="split"><div class="panel" id="bdList"><div class="ph"><h3>In the kennel and arriving</h3><button class="btn sm p" id="bphAll">Send today's photos</button></div><div class="scroll"><table class="stack"><thead><tr><th>Dog / owner</th><th>Stay</th><th>Food</th><th>Care notes</th><th></th></tr></thead><tbody>${BOARD.filter(b=>b.out>=TK&&b.in<=dkey(addDays(TODAY,3))).sort((a,b)=>a.in<b.in?-1:1).map(row).join('')}</tbody></table></div></div>
+ <div class="stackp"><div class="panel"><div class="ph"><h3>Going home today</h3></div>${outs.map(b=>{const c=cOf(b.cid);return `<div class="rw sm"><div style="flex:1"><b>${esc(c.pets.find(x=>x.id===b.pid).name)}</b> · ${esc(c.name)}<br><span class="mut">Bath before pickup, by 6:00 pm</span></div>${B('Bath booked','info')}</div>`}).join('')||'<div class="empty">Nobody goes home today.</div>'}</div>
+ <div class="panel"><div class="ph"><h3>Boarding requests</h3><button class="btn sm" data-s="intake">Open</button></div>${req.map(x=>`<div class="rw sm"><div style="flex:1"><b>${esc(x.pet)}</b> · ${esc(x.name)}<br><span class="mut">${esc(x.note)}</span></div>${B('New','pri')}</div>`).join('')||'<div class="empty">No new requests.</div>'}</div></div></div>`}
+function aRemind(){const g=gDue(),v=vDue(),od=g.filter(x=>x.d<0),wk=g.filter(x=>x.d>=0&&x.d<=7),sch=msgs.filter(m=>m.state==='scheduled');
+ const gl=g.filter(x=>x.d<=14).slice(0,12);
+ $('#work').innerHTML=`<div class="kpis"><div class="panel kpi"><span>Overdue grooms</span><b style="color:var(--bad)">${od.length}</b></div><div class="panel kpi"><span>Due in 7 days</span><b>${wk.length}</b></div><div class="panel kpi"><span>Vaccines to chase</span><b>${v.length}</b></div><div class="panel kpi"><span>Texts scheduled</span><b>${sch.length}</b></div></div>
+ <div class="split"><div class="stackp"><div class="panel" id="rmGroom"><div class="ph"><h3>Groom due, not booked</h3><button class="btn sm p" id="remAllG">Text all due (${gl.filter(x=>!x.p.rs).length})</button></div><div class="scroll"><table class="stack"><thead><tr><th>Dog / owner</th><th>Last groom</th><th>Cycle</th><th>Due</th><th></th></tr></thead><tbody>${gl.map(({c,p,due,d})=>`<tr><td><b>${esc(p.name)}</b> <span class="mut sm">${esc(BREEDS[p.breed].n)}</span><br><span class="sm">${esc(c.name)}</span></td><td class="nw">${fmtD(fromKey(p.last))}</td><td>every ${p.cyc} wks</td><td class="nw">${fmtD(fromKey(due))}<br>${d<0?B(-d+(d===-1?' day':' days')+' overdue','bad'):d===0?B('Due today','warn'):B('in '+d+(d===1?' day':' days'),d<=7?'warn':'')}</td><td class="n">${p.rs?B('Texted','ok'):`<button class="btn sm" data-rg="${p.id}">Text reminder</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Everyone is booked.</td></tr>'}</tbody></table></div></div>
+ <div class="panel" id="rmVax"><div class="ph"><h3>Vaccine records</h3><button class="btn sm" id="remAllV">Ask all for records</button></div><div class="scroll"><table class="stack"><thead><tr><th>Dog / owner</th><th>Record</th><th>Expires</th><th></th></tr></thead><tbody>${v.map(({c,p,d})=>`<tr><td><b>${esc(p.name)}</b><br><span class="sm">${esc(c.name)}</span></td><td>${B(...(p.vax==='ok'?['Expiring soon','warn']:VAX[p.vax]))}</td><td class="nw">${p.vexp?fmtD(fromKey(p.vexp))+'<br><span class="mut sm">'+(d<0?-d+' days ago':'in '+d+' days')+'</span>':'<span class="mut">No record</span>'}</td><td class="n">${p.vs?B('Asked','ok'):`<button class="btn sm" data-rx="${p.id}">Ask for record</button>`}</td></tr>`).join('')}</tbody></table></div></div></div>
+ <div class="stackp"><div class="panel"><div class="ph"><h3>Reminder rules</h3></div><div class="pb sm"><p><b>✂️ Groom due</b><br>5 days before each dog's cycle ends, with the next open time. Again on the due date if not booked.</p><p><b>💉 Vaccines</b><br>30 and 7 days before a record expires, with an upload link. Dogs can't check in with an expired record.</p><p style="margin:0"><b>📅 Day before</b><br>5:00 pm text with the drop-off window and the two-week rule.</p></div></div>
+ <div class="panel"><div class="ph"><h3>Scheduled texts</h3><span class="mut sm">${sch.length}</span></div>${sch.slice(0,6).map(m=>`<div class="rw sm"><div style="flex:1"><b>${esc(cOf(m.cid).name)}</b> <span class="mut">· ${esc(m.when)}</span><br>${esc(m.body)}</div></div>`).join('')||'<div class="empty">Nothing scheduled.</div>'}</div></div></div>`}
+function gText(c,p){p.rs=1;log(c.id,'Groom due',`Hi ${c.name.split(' ')[0]}! ${p.name} is due for a groom. Next opening: ${nextOpen()}. Book here: book.aurorakennel.demo`)}
+function vText(c,p){p.vs=1;log(c.id,'Vaccines',`Hi ${c.name.split(' ')[0]}! ${p.name}'s vaccine record ${p.vexp&&dDiff(p.vexp)>=0?'expires '+fmtD(fromKey(p.vexp)):'is missing or expired'}. Upload a photo of the new one here: book.aurorakennel.demo/vax`)}
+function adminExtra(d,t){const fx=id=>INTAKE.find(x=>x.id===+id),fp=id=>allPets().find(x=>x.p.id===+id);
+ if(d.ia){const x=fx(d.ia),c=intakeClient(x);x.st='approved';log(c.id,'Welcome',`Hi ${x.name.split(' ')[0]}! We'd love to meet ${x.pet}. ${x.kind==='Boarding'&&x.bIn?'Your stay from '+fmtD(fromKey(x.bIn))+' is confirmed.':'Our next opening is '+nextOpen()+'. Reply YES to book, or pick a time online.'} Julie`);if(x.kind!=='Grooming'&&x.bIn)BOARD.push({id:BOARD.length+1,cid:c.id,pid:c.pets[0].id,in:x.bIn,out:dkey(addDays(fromKey(x.bIn),x.bN||2)),food:'Own food',notes:'New client',ph:false});toast('Approved. Welcome text sent to '+x.name);admin()}
+ else if(d.iw){const x=fx(d.iw);x.st='wait';toast('Added to the waitlist. '+x.name+' gets a text when a spot opens');admin()}
+ else if(d.idc){const x=fx(d.idc);$('#mbox').innerHTML=`<div class="ph"><div><h3>Reply to ${esc(x.name)}</h3><div class="mut sm">A kind, written answer instead of a phone call</div></div></div><div class="pb"><label class="l" for="dcWhy">Reason</label><select id="dcWhy"><option>We're fully booked for new dogs this month</option><option>We need vaccine records first</option><option>The two-week rule: a recent visit to another kennel or vet</option><option>We can't safely handle this coat or temperament yet</option></select><label class="l" for="dcTxt" style="margin-top:12px">Message</label><textarea id="dcTxt" rows="5">Hi ${esc(x.name.split(' ')[0])}, thank you for thinking of Aurora Kennel for ${esc(x.pet)}. We can't take ${esc(x.pet)} right now because we're fully booked for new dogs this month. We'd be glad to add you to our waitlist and text you when a spot opens. Julie</textarea></div><div class="foot"><button class="btn" id="idcCancel">Cancel</button><button class="btn p" id="idcSend">Send text</button></div>`;$('#modal').style.display='flex';
+  $('#idcCancel').onclick=()=>{$('#modal').style.display='none'};$('#idcSend').onclick=()=>{x.st='declined';log(intakeClient(x).id,'Reply',$('#dcTxt').value);$('#modal').style.display='none';toast('Kind reply sent to '+x.name);admin()};
+  $('#dcWhy').onchange=e=>{$('#dcTxt').value=$('#dcTxt').value.replace(/because [^.]*\./,'because '+e.target.value.charAt(0).toLowerCase()+e.target.value.slice(1).replace(/^we/,'we')+'.')}}
+ else if(d.bph){const b=BOARD.find(x=>x.id===+d.bph),c=cOf(b.cid);b.ph=true;log(c.id,'Boarding',`📸 Today's photo of ${c.pets.find(x=>x.id===b.pid).name} is in your account. Ate well and played in the yard!`);toast('Photo sent to '+c.name);admin()}
+ else if(t.id==='bphAll'){const l=BOARD.filter(b=>b.in<=TK&&b.out>TK&&!b.ph);l.forEach(b=>{const c=cOf(b.cid);b.ph=true;log(c.id,'Boarding',`📸 Today's photo of ${c.pets.find(x=>x.id===b.pid).name} is in your account.`)});toast(l.length+' owners got today\'s photo');admin()}
+ else if(d.rg){const x=fp(d.rg);gText(x.c,x.p);toast('Reminder sent to '+x.c.name);admin()}
+ else if(t.id==='remAllG'){const l=gDue().filter(x=>x.d<=14&&!x.p.rs);l.forEach(x=>gText(x.c,x.p));toast(l.length+' groom reminders sent');admin()}
+ else if(d.rx){const x=fp(d.rx);vText(x.c,x.p);toast('Record request sent to '+x.c.name);admin()}
+ else if(t.id==='remAllV'){const l=vDue().filter(x=>!x.p.vs);l.forEach(x=>vText(x.c,x.p));toast(l.length+' record requests sent');admin()}}
+
+const AUTOS=[['Groom-due reminder','5 days before each dog\'s usual cut cycle ends, with the next open time.',1],['Vaccine expiry','30 days and 7 days before a record runs out, with an upload link.',1],['Boarding photo','A daily photo of each boarder, sent to the owner\'s account.',1],['New-client reply','Written answer to every new-client request within a day.',1],['Van on the way','Pickup and drop-off texts with an ETA, sent when the driver leaves.',1],['Booking confirmation','Instant text with date, drop-off window, estimate and the saved haircut request.',1],['Vaccine reminder','Asks for records at booking and again 3 days before if they are missing or expired.',1],['Day-before reminder','Drop-off window and "reply with any change to the cut".',1],['Queue ETA','Each owner\'s place in the queue and estimated ready time, updated as the day moves.',1],['Ready + report card','Coat, skin, nails and any nick, with before and after photos.',1],['Incident alert','If a nick or quick-cut nail is logged, the owner is texted before pickup.',1],['Closure notice','If the kennel closes a day, every booked owner gets a text and a link to pick a new time.',1],['5:00 pm pickup nudge','For dogs still waiting before the 6:00 pm close.',1],['Pay link','After pickup when there is no card on file, then again in 3 days.',1],['Review request','Two hours after a clean report card.',1],['Rebook reminder',"Based on each dog's usual cut cycle.",1],['Waitlist offer','When someone cancels, text the first match.',0]];
+function aAuto(){$('#work').innerHTML=`<div class="panel" id="autoList">${AUTOS.map((a,i)=>`<div class="rw"><button class="sw ${a[2]?'on':''}" data-auto="${i}" aria-label="${esc(a[0])}" aria-pressed="${!!a[2]}"></button><div><b>${esc(a[0])}</b><div class="mut sm">${esc(a[1])}</div></div></div>`).join('')}</div>`}
+
+/* close a day */
+function openClose(){const ds=nextBiz(addDays(TODAY,1),10).filter(d=>!closed.includes(dkey(d)));
+ $('#mbox').innerHTML=`<div class="ph"><div><h3>Close a day</h3><div class="mut sm">Every booked owner gets a text with a link to pick a new time.</div></div></div><div class="pb"><div class="fld"><label class="l" for="cdDay">Day</label><select id="cdDay">${ds.map(d=>{const k=dkey(d),n=appts.filter(a=>a.date===k&&a.status<6).length;return `<option value="${k}">${fmtD(d)} · ${n} booked</option>`}).join('')}</select></div><div class="fld"><label class="l" for="cdWhy">Message to owners</label><textarea id="cdWhy" rows="3">Sorry, the kennel is closed that day for personal reasons. Please pick a new time here: book.dgs-demo.com</textarea></div></div><div class="foot"><button class="btn" id="cdX">Cancel</button><button class="btn p" id="cdGo">Close and text owners</button></div>`;
+ $('#modal').style.display='flex';$('#cdX').onclick=()=>{$('#modal').style.display='none'};
+ $('#cdGo').onclick=()=>{const k=$('#cdDay').value,msg=$('#cdWhy').value,l=appts.filter(a=>a.date===k&&a.status<6);closed.push(k);l.forEach(a=>{a.moved=true;log(a.cid,'Closure',`${petOf(a).name}'s appointment on ${fmtD(fromKey(k))}: ${msg}`)});appts.splice(0,appts.length,...appts.filter(a=>!(a.date===k&&a.status<6)));l.forEach(a=>waitlist.unshift({cid:a.cid,pet:petOf(a).name,w:'Moved from '+fmtD(fromKey(k)),offered:false}));$('#modal').style.display='none';toast(`${fmtD(fromKey(k))} closed. ${l.length} owners texted.`);admin()}}
+
+/* report card */
+function openRC(a){const p=petOf(a);
+ $('#mbox').innerHTML=`<div class="ph"><div><h3>Report card: ${esc(p.name)}</h3><div class="mut sm">${esc(cOf(a.cid).name)} · ${SVC[a.svc]}${a.svc===1?' · '+LENGTHS[a.len]:''}</div></div></div><div class="pb">
+ <div class="fld"><label class="l" for="rMat">Coat on arrival</label><select id="rMat"><option>None</option><option>Light tangles, brushed out</option><option>Matted, shaved short (owner agreed)</option></select></div>
+ <div class="fld"><label class="l" for="rSkin">Skin</label><select id="rSkin"><option>Healthy</option><option>Some redness, owner should watch it</option><option>Hot spot found, suggest a vet</option></select></div>
+ <div class="fld"><label class="l" for="rNail">Nails</label><select id="rNail"><option>Trimmed and filed</option><option>Quick nicked, bleeding stopped with styptic</option><option>Too wiggly, filed only</option></select></div>
+ <div class="fld"><label class="l" for="rIss">Nick, cut or injury</label><select id="rIss"><option value="">None</option><option>Small nick, cleaned and treated</option><option>Cut needing vet attention</option></select></div>
+ <div class="fld"><label class="l" for="rNote">Note for the owner</label><textarea id="rNote" rows="2">${a.svc===1?'Cut done to your photo and notes. ':''}Calm and happy on the table.</textarea></div>
+ <div class="fld"><label class="l">Photos</label><div class="mut sm" style="border:1px dashed var(--ln);border-radius:9px;padding:12px">Before and after photos from the kennel phone attach here.</div></div></div>
+ <div class="foot"><button class="btn" id="rX">Cancel</button><button class="btn p" id="rGo">Mark ready and send</button></div>`;
+ $('#modal').style.display='flex';$('#rGo').focus();
+ $('#rX').onclick=()=>{$('#modal').style.display='none'};
+ $('#rGo').onclick=()=>{const nail=$('#rNail').value,iss=$('#rIss').value||(nail.startsWith('Quick')?nail:'');const r={aid:a.id,mats:$('#rMat').value,skin:$('#rSkin').value,nails:nail,issue:iss,note:$('#rNote').value};reports.push(r);a.status=5;
+  if(r.issue){log(a.cid,'Incident',`Before you pick up ${p.name}: ${r.issue.toLowerCase()}. Julie will tell you more at pickup. Details in your account.`);toast('Owner told before pickup')}
+  log(a.cid,'Ready',`${p.name} is ready! Report card is in your account. Pick up by 6:00 pm.`);if(!r.issue)toast('Report card sent to owner');
+  $('#modal').style.display='none';rerender()}}
+function rerender(){const v=location.hash.slice(1)||'admin';R[VIEWS.includes(v)?v:'admin']()}
+function advance(id){const a=appts.find(x=>x.id===+id);if(!a||a.status>=6)return;if(a.status===4||(a.status===3&&a.svc!==1))return openRC(a);a.status++;const p=petOf(a);
+ if(a.status===1){a.agreed=true;log(a.cid,'Checked in',`${p.name} is checked in. ${a.svc===1?'Haircut on file: '+LENGTHS[a.len].toLowerCase()+(a.photo?', with your photo':'')+'.':SVC[a.svc]+'.'} Reply if anything should change.`)}
+ else if(a.status<=4)log(a.cid,'Status',`${p.name}: ${STAT[a.status].toLowerCase()}.`);
+ if(a.status===6){if(a.pay.status!=='paid'){if(cOf(a.cid).card){a.pay={status:'paid',method:'Card on file',on:TK};toast('Card on file charged. Receipt sent.')}else{a.pay.sent=(a.pay.sent||0)+1;log(a.cid,'Payment',`Thanks for visiting! Total ${money(a.price)}. Pay here: pay.aurora.demo/${a.id}`);toast('Pay link texted')}}
+  const rp=reports.find(r=>r.aid===a.id);if(!rp||!rp.issue)log(a.cid,'Review','Thanks for coming in! A quick Google review helps a family kennel a lot.','scheduled','Today, in 2 hours');log(a.cid,'Rebook',`Time for ${p.name}'s next groom soon. Tap to book.`,'scheduled','in 6 weeks')}
+ admin()}
+function payRem(id){const a=appts.find(x=>x.id===+id);a.pay.sent=(a.pay.sent||0)+1;log(a.cid,'Payment',`Reminder: ${money(a.price)} is due for ${petOf(a).name}'s visit on ${fmtD(fromKey(a.date))}. Pay here: pay.aurora.demo/${a.id}`);toast('Pay link sent to '+cOf(a.cid).name);admin()}
+const RV_REPLY=["Thank you so much! Taking care of your dogs never feels like work. See you next visit. Julie","Thank you for trusting us on the first visit! We love sending updates. Julie","Thank you for so many years with us! Julie","We're sorry the call felt that way. New owners can now send a request online and get a written answer within a day. We'd love another chance. Julie","We're sorry we missed you. Bookings are now online, with a waitlist that texts you when a spot opens. Julie","We're sorry. We only take dogs we can keep safe, and we should have explained why. Our house rules are now on our website, and new owners get a written reply. Julie","We're sorry your dog was upset. Every visit now ends with a written report card, so you always know how it went. Please call Julie directly."];
+$('#v-admin').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.s){sub=d.s;admin()}else if(d.adv)advance(d.adv);else if(d.payrem)payRem(d.payrem);
+ else if(d.van){const [id,k]=d.van.split('|'),a=appts.find(x=>x.id===+id),p=petOf(a);if(k==='in'){a.vin=1;log(a.cid,'Pickup',`Our van is on the way to pick up ${p.name}. ETA about 10 minutes.`)}else{a.vout=1;log(a.cid,'Drop-off',`${p.name} is clean and on the way home! ETA about 15 minutes.`)}toast('Owner texted');admin()}
+ else if(d.paid){const a=appts.find(x=>x.id===+d.paid);a.pay={status:'paid',method:'Marked paid',on:TK};toast('Marked paid. Receipt sent.');admin()}
+ else if(d.pf){payF=d.pf;admin()}else if(d.mf){msgF=d.mf;admin()}
+ else if(d.offer){const w=waitlist[+d.offer];w.offered=true;log(w.cid,'Waitlist',`A spot opened for ${w.pet}. Reply YES within 30 minutes to take it.`);toast('Slot offered by text');admin()}
+ else if(d.auto){AUTOS[+d.auto][2]^=1;admin()}
+ else if(d.rebook){const c=cOf(+d.rebook);log(c.id,'Rebook',`Hi ${c.name.split(' ')[0]}, ${c.pets[0].name} is due for a groom. Book online in a minute.`);toast('Rebook text sent');admin()}
+ else if(d.reply){const m=msgs[+d.reply];m.done=true;log(m.cid,'Reply',"Got it, thanks! It's saved on your dog's profile.");toast('Reply sent');admin()}
+ else if(d.ia||d.iw||d.idc||d.bph||d.rg||d.rx||d.ibk){adminExtra(d,t)}
+ else if(t.id==='remAllG'||t.id==='remAllV'||t.id==='bphAll'||t.id==='idcSend'){adminExtra(d,t)}
+ else if(d.rv){REVIEWS[+d.rv].reply=RV_REPLY[+d.rv];admin()}
+ else if(t.id==='askRev'){const r=appts.filter(a=>a.date===TK&&a.status>=5);r.forEach(a=>log(a.cid,'Review','Thanks for visiting today! A quick Google review helps a family kennel a lot.'));toast(r.length+' review requests sent')}
+ else if(t.id==='remAllPay'){due().forEach(a=>{a.pay.sent=(a.pay.sent||0)+1;log(a.cid,'Payment',`Reminder: ${money(a.price)} is due. Pay here: pay.aurora.demo/${a.id}`)});toast('Pay links sent');admin()}});
+
+/* ============ WEBSITE ============ */
+const est={size:2,svc:1,add:[],taxi:'none'};let siteBound=false;const nc={want:'Grooming',vax:'up'};
+const BRATE=[38,45,55];/* example boarding price per night by size */
+function site(){const Q=queue(TK),q=Q.filter(a=>a.status<6).slice(0,5);
+ $('#annc').className='annc'+(closed.length?' alert':'');
+ $('#annc').innerHTML=closed.length?`<b>Closed ${closed.map(k=>fmtD(fromKey(k))).join(', ')}.</b> Booked owners have been texted.<a href="#book">Pick a new time</a>`:`🐾 Open 7 days · 6:30 am – 6 pm · <b>Now booking online</b><a href="#book">Book a groom</a>`;
+ $('#qDate').textContent='Live · '+fmtD(TODAY)+' · groomed in drop-off order';
+ $('#qRows').innerHTML=q.map(a=>{const you=a.id===jA.id;return `<div class="qrow ${you?'you':''}"><span class="n">${Q.indexOf(a)+1}</span><span><b>${esc(petOf(a).name)}</b>${you?' · your dog':''}<span class="st">${STAT[a.status].toLowerCase()}</span></span><span>${a.status>=5?'Ready':'~'+m2t(a.eta)}</span></div>`}).join('');
+ const op=[];for(const d of nextBiz(TODAY,10)){const k=dkey(d),sl=slotsFor(k);for(const t of SLOTS){if(sl[t]&&!(k===TK&&t2m(t)<NOWM)){op.push([k,t]);break}}if(op.length===5)break}
+ const tmK=dkey(nextBiz(addDays(TODAY,1),1)[0]);
+ $('#opens').innerHTML=op.map(([k,t])=>`<button data-slot="${k}|${t}">${k===TK?'Today':k===tmK?'Tomorrow':fmtD(fromKey(k)).split(',')[0]+' '+fmtD(fromKey(k)).split(', ')[1]} · ${t} am</button>`).join('')||'<span>Fully booked this week. Join the waitlist on the booking page.</span>';
+ [0,1,2].forEach(i=>{$('#pr'+i).textContent='from '+money(BREEDS[0].p[i])});
+ const mx=Math.max(...GSTARS);$('#rbars').innerHTML=[5,4,3,2,1].map(s=>`<div><span>${s}★</span><i style="width:${Math.max(3,GSTARS[s-1]/mx*100)}%"></i><span>${GSTARS[s-1]}</span></div>`).join('');
+ const dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],td=new Date().getDay();
+ $('#hours').innerHTML=[1,2,3,4,5,6,0].map(i=>`<div class="${i===td?'today':''}"><span>${dn[i]}</span><span>6:30 am – 6:00 pm</span></div>`).join('');
+ const items=['Bath','Brush-out','Hand scissoring','Nails','Ears','Boarding','Pickup & drop-off','Holistic food','Open 7 days'];
+ const one=items.map(t=>`<span><svg><use href="#paw"/></svg>${t}</span>`).join('');$('#btrack').innerHTML=one+one;
+ const bi=$('#bdIn');if(!bi.options.length){bi.innerHTML=Array.from({length:28},(_,i)=>{const d=addDays(TODAY,i+1);return `<option value="${dkey(d)}">${fmtD(d)}</option>`}).join('');bi.value=dkey(addDays(TODAY,7));
+  $('#bdN').innerHTML=Array.from({length:14},(_,i)=>`<option value="${i+1}">${i+1} night${i?'s':''}</option>`).join('');$('#bdN').value='3'}
+ estR();bdR();
+ if(siteBound)return;siteBound=true;
+ $('#v-site').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+  if(d.go){e.preventDefault();$('#snav2').classList.remove('open');document.getElementById(d.go).scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(d.slot){const [k,tm]=d.slot.split('|');Object.assign(bk,{step:1,date:k,time:tm,done:null});location.hash='book';toast('Time held: '+fmtD(fromKey(k))+', '+tm+' am')}
+  else if(d.bk!=null){Object.assign(bk,{step:1,svc:+d.bk,done:null});location.hash='book'}
+  else if(d.taxi&&t.tagName==='A'){Object.assign(bk,{step:1,taxi:d.taxi,done:null})}
+  else if(d.et){est.taxi=d.et;estR()}
+  else if(d.es){est.size=+d.es;estR()}else if(d.ev){est.svc=+d.ev;estR()}else if(d.ea){est.add=est.add.includes(d.ea)?est.add.filter(x=>x!==d.ea):[...est.add,d.ea];estR()}
+  else if(d.w){nc.want=d.w;$('#ncWant').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))}
+  else if(d.x){nc.vax=d.x;$('#ncVax').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))}
+  else if(t.id==='eBook'){Object.assign(bk,{step:1,breed:est.size,svc:est.svc,addons:[...est.add],taxi:est.taxi,done:null})}
+  else if(t.id==='mbtn'){$('#snav2').classList.toggle('open')}
+  else if(t.id==='bdSend')bdSend();else if(t.id==='ncSend')ncSend()});
+ ['#bdIn','#bdN','#bdDogs','#bdSize','#bdTaxi'].forEach(s=>$(s).addEventListener('change',bdR));
+ $('#lookF').onsubmit=e=>{e.preventDefault();const v=$('#lookQ').value.trim().toLowerCase(),dg=v.replace(/\D/g,'');if(!v){$('#lookR').innerHTML='';return}
+  const c=clients.find(c=>(dg.length>=4&&c.phone.replace(/\D/g,'').includes(dg))||c.pets.some(p=>p.name.toLowerCase()===v));
+  if(!c){$('#lookR').innerHTML='<p style="margin:0">No match. Check the spelling, or call (918) 250-3911.</p>';return}
+  const Q2=queue(TK),a=Q2.find(x=>x.cid===c.id),nx=appts.filter(x=>x.cid===c.id&&x.date>TK).sort((x,y)=>x.date>y.date?1:-1)[0];
+  $('#lookR').innerHTML=a?`<div class="r"><span>Dog</span><b>${esc(petOf(a).name)}</b></div><div class="r"><span>Status</span><b>${STAT[a.status]}</b></div><div class="r"><span>Place in line</span><b>#${Q2.indexOf(a)+1}</b></div><div class="r"><span>Ready around</span><b>${a.status>=5?'Ready now':m2t(a.eta)}</b></div><a class="lnk" href="#portal" style="display:inline-block;margin-top:14px">Open my account</a>`:`<p style="margin:0">${esc(c.pets[0].name)} isn't in today's line-up.${nx?' Next visit: <b>'+fmtD(fromKey(nx.date))+', '+nx.time+' am</b>.':''}</p><a class="lnk" href="#book" style="display:inline-block;margin-top:12px">Book a groom</a>`};
+ const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);if(x.target.id==='phone')x.target.querySelectorAll('.bub').forEach((b,i)=>setTimeout(()=>b.classList.add('in'),250+i*650))}}),{threshold:.12});
+ document.querySelectorAll('#v-site .rv').forEach(el=>io.observe(el))}
+function estR(){const b=BREEDS[est.size],p=priceOf({breed:est.size,svc:est.svc,addons:est.add,taxi:est.taxi});
+ $('#eSize').innerHTML=BREEDS.map((x,i)=>`<button type="button" class="${est.size===i?'on':''}" data-es="${i}">${esc(x.n)}</button>`).join('');
+ $('#eSvc').innerHTML=SVC.map((x,i)=>`<button type="button" class="${est.svc===i?'on':''}" data-ev="${i}">${x}</button>`).join('');
+ $('#eAdd').innerHTML=ADDONS.map(x=>`<button type="button" class="${est.add.includes(x.id)?'on':''}" data-ea="${x.id}">${x.n} +${money(x.p(b))}</button>`).join('');
+ $('#eTaxi').innerHTML=Object.entries(TAXI).map(([k,[n,f]])=>`<button type="button" class="${est.taxi===k?'on':''}" data-et="${k}">${k==='none'?'I\u2019ll bring my dog':n+' +'+money(f)}</button>`).join('');
+ $('#ePrice').textContent=money(p);$('#eTime').textContent=`About ${dur(b,est.svc)} minutes on the table. Example price.`}
+/* boarding: runs free per night */
+const runsFree=(k)=>RUNS-BOARD.filter(x=>x.in<=k&&x.out>k).length;
+function bdR(){const k=$('#bdIn').value,n=+$('#bdN').value,dogs=+$('#bdDogs').value,sz=+$('#bdSize').value;
+ const ks=Array.from({length:n},(_,i)=>dkey(addDays(fromKey(k),i))),mn=Math.min(...ks.map(runsFree));
+ const tx=$('#bdTaxi').value,price=n*(BRATE[sz]+(dogs-1)*Math.round(BRATE[sz]*.6))+TAXI[tx][1];
+ $('#bdPrice').textContent=money(price);
+ $('#bdAvail').innerHTML=mn>=1?`<b style="font:800 14px 'DM Sans'">✅ ${mn} run${mn>1?'s':''} open</b><br>for all ${n} night${n>1?'s':''}`:`<b style="font:800 14px 'DM Sans';color:#c42a5a">Full on some nights</b><br>Send anyway to join the waitlist`;return mn}
+function bdSend(){const m=$('#bdMsg'),pet=$('#bdPet').value.trim(),ph=$('#bdPh').value;
+ if(!pet||ph.replace(/\D/g,'').length<10){m.className='fmsg er';m.textContent="Add your dog's name and a 10-digit mobile number.";return}
+ const k=$('#bdIn').value,n=+$('#bdN').value,mn=bdR();
+ INTAKE.unshift({id:++inId,kind:'Boarding',name:'New boarder',phone:ph,pet,breed:['Small','Medium','Large'][+$('#bdSize').value]+' dog',vax:'up',rules:true,when:'Just now',note:`${fmtD(fromKey(k))} for ${n} night${n>1?'s':''}, ${$('#bdDogs').selectedOptions[0].text}${$('#bdTaxi').value!=='none'?' · 🚐 '+TAXI[$('#bdTaxi').value][0]:''}`,st:'new',bIn:k,bN:n});
+ m.className='fmsg ok';m.innerHTML=`🎉 Request sent for <b>${esc(pet)}</b>, ${fmtD(fromKey(k))}, ${n} night${n>1?'s':''}. ${mn>=1?'Julie confirms by text, usually the same day.':'Those dates are full, so you are on the waitlist. We text if a run opens.'} <a class="lnk" href="#admin" id="bdAdm">See it in the kennel admin</a>`;
+ $('#bdAdm').onclick=()=>{sub='intake'};toast('Boarding request sent')}
+function ncSend(){const m=$('#ncMsg'),v=id=>$(id).value.trim();
+ if(!v('#ncName')||v('#ncPh').replace(/\D/g,'').length<10||!v('#ncPet')){m.className='fmsg er';m.textContent="Add your name, a 10-digit mobile number and your dog's name.";return}
+ if(!$('#ncOk').checked){m.className='fmsg er';m.textContent='Please tick that you have read the house rules.';return}
+ INTAKE.unshift({id:++inId,kind:nc.want,name:v('#ncName'),phone:v('#ncPh'),pet:v('#ncPet'),breed:v('#ncBreed')||'Not given',vax:nc.vax,rules:true,when:'Just now',note:'Sent from the website',st:'new'});
+ m.className='fmsg ok';m.innerHTML=`🎉 Thanks! Julie reviews new dogs every day and will text <b>${esc(v('#ncPh'))}</b> with a time for ${esc(v('#ncPet'))}. <a class="lnk" href="#admin" id="ncAdm">See it in the kennel admin</a>`;
+ $('#ncAdm').onclick=()=>{sub='intake'};toast('Request sent to Aurora Kennel')}
+function prices(){const s=$('#pfBreed');if(!s.options.length){s.innerHTML=BREEDS.map((b,i)=>`<option value="${i}">${esc(b.n)}</option>`).join('');s.onchange=pf}pf()}
+function pf(){const b=BREEDS[+$('#pfBreed').value];
+ $('#pfRows').innerHTML=SVC.map((n,i)=>`<tr><td>${n}</td><td class="mut sm">about ${dur(b,i)} min of grooming</td><td class="n"><b>${money(b.p[i])}</b></td></tr>`).join('')+ADDONS.map(a=>`<tr><td>${a.n}</td><td class="mut sm">add-on</td><td class="n"><b>+${money(a.p(b))}</b></td></tr>`).join('');
+ $('#pfNote').textContent=b.curly?'Curly coats: brush out between visits. Matted coats are shaved short, with your OK at booking.':b.pup?'First groom: short and gentle, to get used to the table and dryer.':'Prices are examples until the kennel sets its menu.'}
+
+/* ============ BOOKING ============ */
+const bk={taxi:'none',addr:'',step:1,breed:1,pet:'',svc:1,len:1,addons:[],date:null,time:null,flea:false,vax:'',vaxFile:'',photo:'',notes:'',mat:false,name:'',phone:'',done:null};
+const NAMES=['Dog','Service','Day and drop-off','Cut and health','Your details'];
+const dayCount=k=>appts.filter(a=>a.date===k&&a.status<6).length;
+function slotsFor(k){const o={},n=dayCount(k);SLOTS.forEach(t=>{o[t]=!closed.includes(k)&&n<CAP&&appts.filter(a=>a.date===k&&a.time===t).length<2});return o}
+const opt=(on,data,title,sub,price,cb,dis)=>`<button class="opt ${cb?'cb':''} ${on?'on':''}" ${data} ${dis?'disabled':''}><span class="rd"></span><span class="tx">${title}${sub?`<span>${sub}</span>`:''}</span>${price?`<span class="pr">${price}</span>`:''}</button>`;
+function book(){prices();if(bk.done)return bookDone();const b=BREEDS[bk.breed];
+ let h=`<div class="stepper">${NAMES.map((n,i)=>`<span class="${i+1===bk.step?'on':i+1<bk.step?'dn':''}"><i>${i+1<bk.step?'✓':i+1}</i>${n}</span>`).join('')}</div><div class="pb">`;
+ if(bk.step===1)h+=`<div class="two"><div><label class="l" for="bPet">Dog's name</label><input id="bPet" value="${esc(bk.pet)}" placeholder="e.g. Biscuit"></div><div><label class="l" for="bBreed">Size or coat</label><select id="bBreed">${BREEDS.map((x,i)=>`<option value="${i}" ${i===bk.breed?'selected':''}>${esc(x.n)}</option>`).join('')}</select></div></div><p class="mut sm" style="margin-top:10px">Been here before? Sign in and your dog's cut, photo and vaccines fill in.</p>`;
+ if(bk.step===2)h+=`<div class="q" style="margin-top:0">Service</div><div class="list">${SVC.map((n,i)=>opt(bk.svc===i,`data-svc="${i}"`,n,['Bath, dry, nails, ears and a tidy','Bath plus a full haircut','Quick visit between grooms'][i],money(b.p[i]))).join('')}</div><div class="q">Add-ons</div><div class="list">${ADDONS.map(a=>opt(bk.addons.includes(a.id),`data-add="${a.id}"`,a.n,'','+'+money(a.p(b)),1)).join('')}</div>`;
+ if(bk.step===3){const ds=nextBiz(TODAY,10);if(!bk.date){const f=ds.slice(1).find(d=>Object.values(slotsFor(dkey(d))).some(Boolean));bk.date=dkey(f||ds[1])}const sl=slotsFor(bk.date),open=Object.values(sl).filter(Boolean).length;
+  h+=`<div class="q" style="margin-top:0">Day</div><div class="days" id="bkDays">${ds.map(d=>{const k=dkey(d),n=Object.values(slotsFor(k)).filter(Boolean).length;return `<button class="day ${bk.date===k?'on':''}" data-day="${k}"><b>${fmtD(d).split(',')[0]}</b>${fmtD(d).split(', ')[1]}<br><span>${closed.includes(k)?'Closed':n?CAP-dayCount(k)+' spots':'Full'}</span></button>`}).join('')}</div>
+  <div class="q">Drop-off time</div>${open?`<div class="slots" style="margin-top:0">${SLOTS.map(t=>`<button class="slot ${bk.time===t?'on':''}" data-time="${t}" ${sl[t]?'':'disabled'}>${t}</button>`).join('')}</div><p class="mut sm" style="margin:10px 0 0">Julie grooms in drop-off order. You'll see your place in the queue and get a text when your dog is ready.</p><div class="q">Getting here</div><div class="list">${Object.entries(TAXI).map(([k,[n,f]])=>opt(bk.taxi===k,`data-taxi="${k}"`,n,k==='none'?'Drop off 6:30–9:00 am, pick up by 6:00 pm':k==='pick'?'We collect your dog in the morning':k==='drop'?'We bring your dog home after the groom':'Door to door, no driving',f?'+'+money(f):'Free')).join('')}</div>${bk.taxi!=='none'?`<label class="l" for="bAddr" style="margin-top:10px">Home address</label><input id="bAddr" value="${esc(bk.addr)}" placeholder="Street address, Tulsa"><p class="mut sm" style="margin:6px 0 0">Within about 8 miles of the kennel. We text when the van is on the way.</p>`:''}`:`<p class="sm">${closed.includes(bk.date)?'The kennel is closed this day.':'This day is full.'} <button class="btn sm" id="joinWait">Join the waitlist</button></p>`}`}
+ if(bk.step===4){h+=bk.svc===1?`<div class="q" style="margin-top:0">The cut you want</div><input type="file" id="bPhoto" accept="image/*"><div class="mut sm" id="phName" style="margin-top:4px">${bk.photo?'Attached: '+esc(bk.photo):'A photo of a past cut you liked, or any photo of the look.'}</div><div class="q">Length</div><div class="list">${LENGTHS.map((l,i)=>opt(bk.len===i,`data-len="${i}"`,l,'','')).join('')}</div><div class="q">Notes for Julie</div><textarea id="bNotes" rows="2" placeholder="Ears, face, tail, sensitive spots">${esc(bk.notes)}</textarea>`:'';
+  h+=`<div class="q" ${bk.svc===1?'':'style="margin-top:0"'}>Vaccines</div><p class="mut sm" style="margin:0 0 6px">Every dog needs current rabies, DHPP and Bordetella to visit the kennel.</p><div class="list">${opt(bk.vax==='up','data-vax="up"','Upload records now',bk.vaxFile?'Attached: '+esc(bk.vaxFile):'Photo or PDF from your vet','')}${opt(bk.vax==='vet','data-vax="vet"','Ask my vet to send them','We text you if they don\'t arrive 3 days before','')}${opt(bk.vax==='file','data-vax="file"','Already on file','Returning clients','')}</div>${bk.vax==='up'?'<input type="file" id="bVax" style="margin-top:8px">':''}
+  <div class="q">Before the visit</div><label class="chk"><input type="checkbox" id="cFlea" ${bk.flea?'checked':''}><span>${esc(bk.pet||'My dog')} is on a flea and tick preventative, and hasn't been to another kennel, groomer or vet in the last 2 weeks.<br><span class="mut sm">Every dog is bathed on arrival to keep the kennel flea-free.</span></span></label>${b.curly?`<label class="chk" style="border:0"><input type="checkbox" id="cMat" ${bk.mat?'checked':''}><span>If the coat is matted, shave it short and evenly.<br><span class="mut sm">Otherwise Julie will text you before deciding.</span></span></label>`:''}`}
+ if(bk.step===5)h+=`<div class="two"><div><label class="l" for="bName">Your name</label><input id="bName" value="${esc(bk.name)}"></div><div><label class="l" for="bPhone">Mobile number</label><input id="bPhone" inputmode="tel" value="${esc(bk.phone)}" placeholder="(918) 555-0123"></div></div>
+  <p class="mut sm" style="margin:12px 0 0">You'll get a confirmation now, a reminder the day before, your place in the queue on the day, and a ready text with the report card.</p>
+  <label class="chk" style="border:0"><input type="checkbox" id="cCard" checked><span>Save a card for checkout<br><span class="mut sm">Charged after pickup. Demo only: no card is collected.</span></span></label>`;
+ h+=`<div class="err" id="bErr"></div></div><div class="foot">${bk.step>1?'<button class="btn" id="bBack">Back</button>':'<span></span>'}<button class="btn p" id="bNext">${bk.step===5?'Confirm booking':'Continue'}</button></div>`;
+ $('#bkMain').innerHTML=h;bkSum();
+ const on=(id,ev,f)=>{const e=$(id);if(e)e[ev]=f};
+ on('#bPet','oninput',e=>{bk.pet=e.target.value;bkSum()});on('#bBreed','onchange',e=>{bk.breed=+e.target.value;bkSum()});
+ on('#cFlea','onchange',e=>bk.flea=e.target.checked);on('#cMat','onchange',e=>bk.mat=e.target.checked);
+ on('#bPhoto','onchange',e=>{bk.photo=e.target.files[0]?.name||'';$('#phName').textContent=bk.photo?'Attached: '+bk.photo:''});on('#bVax','onchange',e=>{bk.vaxFile=e.target.files[0]?.name||'';book()});on('#bNotes','oninput',e=>bk.notes=e.target.value);
+ on('#bAddr','oninput',e=>bk.addr=e.target.value);on('#bName','oninput',e=>bk.name=e.target.value);on('#bPhone','oninput',e=>bk.phone=e.target.value)}
+function bkSum(){const b=BREEDS[bk.breed],p=priceOf({breed:bk.breed,svc:bk.svc,addons:bk.addons,taxi:bk.taxi});
+ $('#bkSum').innerHTML=`<div class="ph"><h3>Summary</h3></div><div class="row"><span class="mut">Dog</span><b>${esc(bk.pet||'—')}</b></div><div class="row"><span class="mut">Size</span><span>${esc(b.n)}</span></div><div class="row"><span class="mut">Service</span><span>${SVC[bk.svc]}</span></div>${bk.addons.map(id=>{const x=ADDONS.find(y=>y.id===id);return `<div class="row"><span class="mut">${x.n}</span><span>+${money(x.p(b))}</span></div>`}).join('')}${bk.svc===1?`<div class="row"><span class="mut">Cut</span><span>${LENGTHS[bk.len]}</span></div>`:''}<div class="row"><span class="mut">Drop-off</span><span>${bk.date?fmtD(fromKey(bk.date)):'—'}${bk.time?', '+bk.time:''}</span></div>${bk.taxi!=='none'?`<div class="row"><span class="mut">🚐 ${TAXI[bk.taxi][0]}</span><span>+${money(TAXI[bk.taxi][1])}</span></div>`:''}<div class="row"><span class="mut">Groomer</span><span>Julie</span></div><div class="row tot"><span>Estimate</span><span>${money(p)}</span></div><div class="mut sm" style="padding:0 14px 12px">Example prices. Pick up by 6:00 pm.</div>`}
+function bkNext(){const err=m=>{$('#bErr').textContent=m};
+ if(bk.step===1&&!bk.pet.trim())return err("Add your dog's name.");
+ if(bk.step===3&&!bk.time)return err('Pick a drop-off time.');
+ if(bk.step===3&&bk.taxi!=='none'&&bk.addr.trim().length<5)return err('Add your home address for the van.');
+ if(bk.step===4){if(!bk.vax)return err('Choose how we get the vaccine records.');if(!bk.flea)return err('Please confirm flea prevention and the two-week rule.')}
+ if(bk.step===5){if(!bk.name.trim()||bk.phone.replace(/\D/g,'').length<10)return err('Add your name and a 10-digit mobile number.');return confirmBk()}
+ bk.step++;book();$('#bkWrap').scrollIntoView({block:'start'})}
+function confirmBk(){const c={id:cid++,name:bk.name.trim(),phone:bk.phone,pets:[{id:pid++,name:bk.pet.trim(),breed:bk.breed,vax:bk.vax==='vet'?'missing':'ok',notes:bk.notes||(bk.svc===1?LENGTHS[bk.len]:SVC[bk.svc])}],pref:'Text',card:$('#cCard').checked};clients.unshift(c);
+ const a={id:aid++,cid:c.id,pid:c.pets[0].id,date:bk.date,time:bk.time,groomer:'julie',breed:bk.breed,svc:bk.svc,len:bk.len,addons:[...bk.addons],status:0,flea:bk.flea,photo:!!bk.photo,agreed:true,pay:{status:'pending',method:null},taxi:bk.taxi,addr:bk.addr};a.price=priceOf(a);appts.push(a);
+ const p=c.pets[0].name;log(c.id,'Confirmation',`You're booked: ${p}, ${fmtD(fromKey(a.date))}, drop-off ${a.time} with Julie. ${a.taxi&&a.taxi!=='none'?'🚐 '+TAXI[a.taxi][0]+' at '+a.addr+'. ':''}${a.svc===1?'Cut saved: '+LENGTHS[a.len].toLowerCase()+(a.photo?' + your photo':'')+'. ':''}Estimate ${money(a.price)}.`);
+ if(bk.vax==='vet')log(c.id,'Vaccines',`We haven't received ${p}'s vaccine records yet. Please upload them or ask your vet to send them.`,'scheduled','3 days before');
+ log(c.id,'Reminder',`Tomorrow: ${p}, drop-off ${a.time}. Reply with any change to the cut.`,'scheduled','Day before, 5:00 pm');bk.done=a;book();toast('Booked. Confirmation text sent.')}
+function bookDone(){const a=bk.done,c=cOf(a.cid),p=petOf(a);
+ $('#bkMain').innerHTML=`<div class="ph"><h3>Booking confirmed</h3>${B('Confirmed','ok')}</div><div class="pb"><p><b>${esc(p.name)}</b>, ${fmtD(fromKey(a.date))}, drop-off ${a.time} with Julie. Confirmation sent to ${esc(c.phone)}.</p></div><table><thead><tr><th>Message</th><th>When</th></tr></thead><tbody>${msgs.filter(m=>m.cid===c.id).map(m=>`<tr><td>${esc(m.body)}</td><td class="nw mut">${m.state==='sent'?'Sent':esc(m.when)}</td></tr>`).join('')}</tbody></table><div class="foot"><button class="btn" id="bAgain">Book another dog</button><a class="btn p" href="#admin" id="seeAdmin">Open in kennel admin</a></div>`;
+ $('#bkSum').innerHTML=`<div class="ph"><h3>On the kennel side</h3></div><div class="pb sm">The booking lands in the queue with the photo, length, vaccine status and flea check. The balance is collected after pickup.</div>`;
+ $('#bAgain').onclick=()=>{Object.assign(bk,{taxi:'none',addr:'',step:1,pet:'',addons:[],date:null,time:null,flea:false,vax:'',vaxFile:'',photo:'',notes:'',mat:false,done:null});book()};
+ $('#seeAdmin').onclick=()=>{sub=a.date===TK?'today':'customers'}}
+$('#bkMain').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.svc){bk.svc=+d.svc;book()}else if(d.len){bk.len=+d.len;book()}else if(d.vax){bk.vax=d.vax;book()}else if(d.add){bk.addons=bk.addons.includes(d.add)?bk.addons.filter(x=>x!==d.add):[...bk.addons,d.add];book()}
+ else if(d.taxi){bk.taxi=d.taxi;book()}else if(d.day){bk.date=d.day;bk.time=null;book()}else if(d.time){bk.time=d.time;book()}
+ else if(t.id==='bNext')bkNext();else if(t.id==='bBack'){bk.step--;book()}
+ else if(t.id==='joinWait'){waitlist.unshift({cid:jordan.id,pet:bk.pet||'New dog',w:fmtD(fromKey(bk.date)),offered:false});toast("Added to the waitlist")}});
+
+/* ============ PORTAL ============ */
+const PREM=[['Groom-due reminder',1],['Vaccine expiry reminder',1],['Day-before reminder',1]];
+function portal(){const a=jA,p=jordan.pets[0],q=queue(TK),pos=q.findIndex(x=>x.id===a.id),ahead=q.filter((x,i)=>i<pos&&x.status<5).length,rp=reports.filter(r=>r.aid===a.id).pop(),last=reports.find(r=>r.aid===jo.id),r=rp||last;
+ const unpaid=appts.filter(x=>x.cid===jordan.id&&x.pay.status!=='paid'&&(x.date<TK||x.status>=5));const nd=nextBiz(addDays(TODAY,42),1)[0];
+ const chat=msgs.filter(m=>m.cid===jordan.id).slice(0,6).reverse();
+ $('#ptWrap').innerHTML=`<div class="stackp">
+  <div class="panel" id="ptLive"><div class="ph"><div><h3>Today: ${esc(p.name)}</h3><div class="mut sm">${SVC[a.svc]} · ${LENGTHS[a.len]} · Julie · dropped off ${a.time}</div></div>${B(STAT[a.status],STC[a.status])}</div><div class="pb">
+   ${a.status<5?`<div class="kpis" style="margin-bottom:10px"><div class="panel kpi"><span>Place in queue</span><b>#${pos+1}</b></div><div class="panel kpi"><span>Dogs ahead</span><b>${ahead}</b></div><div class="panel kpi"><span>Ready around</span><b>${m2t(a.eta)}</b></div></div>`:''}
+   <div class="track">${STAT.slice(1,7).map((s,i)=>{const n=i+1;const cls=a.status>n||(a.status>=5&&n<=5)?'dn':a.status===n?'cur':'';return `<div class="${cls}"><i>${cls==='dn'?'<svg><use href="#i-check"/></svg>':''}</i>${s}</div>`}).join('')}</div>
+   <p class="sm" style="margin:0">${a.taxi&&a.taxi!=='none'?`<div class="rw sm" style="padding:10px 12px;margin:0 0 10px;background:var(--mint);border-radius:14px"><div style="flex:1">🚐 <b>${TAXI[a.taxi][0]}</b> · ${esc(a.addr)}<br><span class="mut">${a.taxi!=='drop'?'Picked up this morning. ':''}${a.taxi!=='pick'?(a.status>=5?'Van leaves in about 15 minutes.':'We bring '+esc(p.name)+' home after the groom, around '+m2t((a.eta||0)+15)+'.'):''}</span></div></div>`:''}${a.status>=5?'<b>Ready for pickup.</b> Pick up by 6:00 pm.':`While waiting, ${esc(p.name)} is relaxing in our quiet waiting area. We'll text you when it's time.`}</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="ptLate">I'll be late for pickup</button>${a.status<5?'<button class="btn sm" id="ptSim">Demo: Julie finishes</button>':''}</div></div></div>
+  <div class="panel" id="ptRC"><div class="ph"><h3>${rp?"Today's report card":'Last report card'}</h3><span class="mut sm">${rp?'just now':fmtD(fromKey(jo.date))}</span></div><div class="ph2"><div>Before photo</div><div>After photo</div></div><table style="margin-top:10px"><tbody><tr><td class="mut">Coat on arrival</td><td>${esc(r.mats)}</td></tr><tr><td class="mut">Skin</td><td>${esc(r.skin)}</td></tr><tr><td class="mut">Nails</td><td>${esc(r.nails)}</td></tr><tr><td class="mut">Nicks or injuries</td><td>${r.issue?B(esc(r.issue),'bad'):'None'}</td></tr><tr><td class="mut">Julie's note</td><td>${esc(r.note)}</td></tr></tbody></table></div>
+  <div class="panel" id="ptRebook"><div class="ph"><h3>Next groom</h3></div><div class="pb"><p>Biscuit's cut usually holds about 6 weeks. Suggested: <b>${fmtD(nd)}, drop-off 7:30</b>, same cut and photo.</p><button class="btn p" id="ptBook">Book this day</button></div></div>
+ </div><div class="stackp">
+  <div class="panel" id="ptChat"><div class="ph"><h3>Messages</h3><span class="mut sm">texts with the kennel</span></div><div class="chat">${chat.map(m=>`<p class="${m.from==='client'?'me':'them'}">${esc(m.body)}</p>`).join('')}</div><div style="display:flex;gap:6px;padding:0 14px 14px"><input id="ptMsg" placeholder="Message the kennel" aria-label="Message the kennel"><button class="btn p" id="ptSend">Send</button></div></div>
+  <div class="panel" id="ptRem"><div class="ph"><h3>Reminders</h3><span class="mut sm">by text</span></div>${(()=>{const p=jordan.pets[0],due=addDays(fromKey(p.last),p.cyc*7),dl=Math.round((due-TODAY)/864e5),vx=Math.round((fromKey(p.vexp)-TODAY)/864e5);return `<div class="rw sm"><div style="flex:1">✂️ <b>Next groom due</b><br><span class="mut">${fmtD(due)} · every ${p.cyc} weeks</span></div>${dl<=7?B(dl<0?'Overdue':'Due soon','warn'):B('In '+dl+' days','ok')}</div><div class="rw sm"><div style="flex:1">💉 <b>Rabies record</b><br><span class="mut">Expires ${fromKey(p.vexp).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></div>${vx<=30?`<button class="btn sm p" id="ptVax">Upload new</button>`:B('Valid','ok')}</div>${PREM.map((r,i)=>`<div class="rw sm"><button class="sw ${r[1]?'on':''}" data-prem="${i}" aria-label="${esc(r[0])}" aria-pressed="${!!r[1]}"></button><div style="flex:1">${esc(r[0])}</div></div>`).join('')}`})()}</div>
+  <div class="panel"><div class="ph"><h3>Payments</h3></div>${unpaid.length?unpaid.map(x=>`<div class="rw sm"><div style="flex:1">${fmtD(fromKey(x.date))} · ${esc(petOf(x).name)}<br><span class="mut">Card on file charged at pickup</span></div><b>${money(x.price)}</b></div>`).join(''):'<div class="empty">All paid.</div>'}</div>
+  <div class="panel"><div class="ph"><h3>My dog</h3></div>${jordan.pets.map(x=>`<div class="rw sm"><div style="flex:1"><b>${esc(x.name)}</b> <span class="mut">${esc(BREEDS[x.breed].n)}</span><br>${esc(x.notes)}</div>${B(...VAX[x.vax])}</div>`).join('')}</div>
+ </div>`;
+ const pv=$('#ptVax');if(pv)pv.onclick=()=>{jordan.pets[0].vexp=dkey(addDays(TODAY,365));toast('Record uploaded. Thanks!');portal()};
+ $('#ptRem').addEventListener('click',e=>{const b=e.target.closest('[data-prem]');if(b){PREM[+b.dataset.prem][1]^=1;portal()}});
+ $('#ptLate').onclick=()=>{log(jordan.id,'Inbox','Running about 20 minutes late for pickup.','sent',null,'client');toast('Kennel notified');portal()};
+ const sim=$('#ptSim');if(sim)sim.onclick=()=>{jA.status=4;openRC(jA)};
+ $('#ptSend').onclick=()=>{const v=$('#ptMsg').value.trim();if(!v)return;log(jordan.id,'Inbox',v,'sent',null,'client');toast('Sent to the kennel inbox');portal()};
+ $('#ptBook').onclick=()=>{Object.assign(bk,{step:3,pet:'Biscuit',breed:4,svc:1,len:3,date:dkey(nextBiz(TODAY,10)[9]),time:null,done:null,name:jordan.name,phone:jordan.phone,flea:true,vax:'file',photo:'last-cut.jpg'});location.hash='book'}}
+
+/* ============ RESEARCH ============ */
+function research(){$('#rsWrap').innerHTML=`<h1>Research: reviews and online presence</h1><p class="lede">Read December 2026: all 116 Google reviews, 24 Yelp reviews, the Facebook page (AURORA KENNEL TULSA OKLAHOMA, 1.8K followers) and its comments, BBB, Birdeye, Alignable, directories and an interview with owner Julie Mueller. Reviews are summarised.</p>
+ <div class="kpis"><div class="panel kpi"><span>Google rating</span><b>4.6</b></div><div class="panel kpi"><span>Google reviews</span><b>116</b></div><div class="panel kpi"><span>5-star / 1-star</span><b>102 / 10</b></div><div class="panel kpi"><span>Facebook followers</span><b>1.8K</b></div><div class="panel kpi"><span>Website</span><b style="color:var(--bad)">Dead</b></div></div>
+ <div class="panel" id="painT"><div class="scroll"><table class="stack"><thead><tr><th>Finding</th><th>Evidence</th><th>What the demo does</th><th></th></tr></thead><tbody>${PAINS.map(p=>`<tr><td><b>${esc(p[0])}</b></td><td class="sm">${esc(p[1])}</td><td class="sm">${esc(p[2])}</td><td class="n"><a class="btn sm" href="#${p[3]}">Open</a></td></tr>`).join('')}</tbody></table></div></div>`}
+
+const R={admin,site,book,portal,research};
+
+/* ============ TOUR ============ */
+const tour={on:false,i:0};
+const T=[
+ {v:'site',sel:'#s-hero',k:'Website',h:'A real website again',why:'aurorakennel.net is dead and redirects to an unrelated site.',b:'Leads with 55+ years, show-dog grooming and the 4.6 rating. Book is in the nav and the hero.'},
+ {v:'site',sel:'#s-same',k:'Website',h:'Next openings, one tap',why:'Booking is phone only; reviews mention calls never returned.',b:'Live openings for the next days. Tap one and the time is held on the booking page.'},
+ {v:'site',sel:'#s-van',k:'Website',h:'Pickup and drop-off',why:'Drop-off starts at 6:30 am; working owners struggle to make it.',b:'Door-to-door van with clear prices and the area served. A suggested add-on for Aurora, also for boarding.'},
+ {v:'site',sel:'#bdCard',k:'Website',h:'Boarding request with open runs',why:'Boarding has no dates, prices or availability online.',b:'Pick check-in and nights to see open runs and an example price. The request lands in the admin.'},
+ {v:'site',sel:'#s-new',k:'Website',h:'House rules up front, new clients in writing',why:'The biggest complaint: new owners turned away or talked down to on the phone.',b:'The 4 rules are explained kindly, and new owners send a request instead of calling.'},
+ {v:'site',sel:'#s-rem',k:'Website',h:'Reminders',why:'Grooms and vaccine dates rely on owners remembering.',b:'Groom-due, vaccine and day-before texts, with a one-tap booking link.'},
+ {v:'book',pre:()=>{Object.assign(bk,{step:3,pet:'Luna',breed:2,svc:1,done:null,time:null,date:null});book()},sel:'#bkMain',k:'Booking page',h:'Pick a day and drop-off time',why:'Phone-only booking today.',b:'7 days a week, drop-off from 6:30 am, real capacity per day, waitlist for full days.'},
+ {v:'book',pre:()=>{bk.step=4;book()},sel:'#bkMain',k:'Booking page',h:'Vaccines and the two-week rule',why:'Rules were only explained on the phone.',b:'Records are uploaded at booking, and the owner confirms flea prevention and the two-week rule.'},
+ {v:'admin',pre:()=>{sub='intake';admin()},sel:'#inList',k:'Kennel admin',h:'New-client requests',why:'Reviews describe "not taking new dogs" with no explanation.',b:'Approve and offer a time, waitlist, or send a kind written no. Every request gets an answer.'},
+ {v:'admin',pre:()=>{sub='board';admin()},sel:'#bdOcc',k:'Kennel admin',h:'Boarding runs',why:'Boarding is tracked on paper today.',b:'Runs used for the next 14 nights, today\'s arrivals and departures, and a daily photo for each boarder.'},
+ {v:'admin',pre:()=>{sub='remind';admin()},sel:'#rmGroom',k:'Kennel admin',h:'Groom-due reminders',why:'Repeat grooms are the core of the business.',b:'Every dog\'s cut cycle, who is due or overdue, and one button to text them all with an open time.'},
+ {v:'admin',pre:()=>{sub='today';admin()},sel:'#tVan',k:'Kennel admin',h:'Van runs for the day',why:'Pickups need a plan and the owner needs a heads-up.',b:'Today’s pickups and drop-offs in time order, with one tap to text "on our way".'},
+ {v:'admin',pre:()=>{sub='today';admin()},sel:'#tList',k:'Kennel admin',h:'The grooming line-up',why:'Owners want to know how it went.',b:'Dogs in drop-off order with ETAs and checks. Owners get their ready time by text.'},
+ {v:'admin',pre:()=>{sub='reviews';admin()},sel:'#rvList',k:'Kennel admin',h:'Replies to reviews',why:'Most 1-star reviews are about the phone, not the grooming.',b:'Calm, written replies for each review, pointing to the new online booking.'},
+ {v:'portal',sel:'#ptRem',k:'Client account',h:'Reminders in the account',why:'Owners forget due dates.',b:'Next groom date, vaccine expiry with an upload button, and reminder settings.'},
+ {v:'research',sel:'#painT',k:'Research',h:'Findings behind every feature',why:'Use this table in the pitch.',b:'Each finding, the evidence and what the demo does about it.'}];
+function step(){const s=T[tour.i];tour.on=true;if(location.hash!=='#'+s.v)history.replaceState(null,'','#'+s.v);$('#modal').style.display='none';go(s.v);s.pre&&s.pre();
+ const el=document.querySelector(s.sel);if(el&&s.sel!=='#mbox')el.scrollIntoView({block:'center'});
+ $('#pop').innerHTML=`<div class="pbd"><div class="k">Step ${tour.i+1} of ${T.length} · ${s.k}</div><h3>${s.h}</h3><div class="sm">${s.b}</div><div class="why"><b>Why:</b> ${esc(s.why)}</div></div><div class="foot"><button class="btn sm" id="tX">End tour</button><span style="display:flex;gap:6px">${tour.i?'<button class="btn sm" id="tP">Back</button>':''}<button class="btn sm p" id="tN">${tour.i===T.length-1?'Finish':'Next'}</button></span></div>`;
+ $('#pop').style.display='block';$('#hole').style.display='block';place();
+ $('#tX').onclick=end;$('#tN').onclick=()=>{if(tour.i<T.length-1){tour.i++;step()}else end()};const pb=$('#tP');if(pb)pb.onclick=()=>{tour.i--;step()}}
+function place(){if(!tour.on)return;const el=document.querySelector(T[tour.i].sel);if(!el)return;const r=el.getBoundingClientRect(),h=$('#hole');const top=Math.max(r.top-4,4),bot=Math.min(r.bottom+4,innerHeight-4);Object.assign(h.style,{top:top+'px',left:r.left-4+'px',width:r.width+8+'px',height:Math.max(36,bot-top)+'px'})}
+function end(){tour.on=false;$('#pop').style.display='none';$('#hole').style.display='none';$('#modal').style.display='none';sub='today';if((location.hash||'#admin')==='#admin')admin()}
+addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').style.display='none';if(tour.on)end()}if(!tour.on)return;if(e.key==='ArrowRight'&&tour.i<T.length-1){tour.i++;step()}if(e.key==='ArrowLeft'&&tour.i>0){tour.i--;step()}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!tour.on)e.target.style.display='none'});
+$('#tourBtn').onclick=()=>{tour.i=0;step()};
+go(location.hash.slice(1)||'site');
+
+}
+</script>
+<style>
+/* custom dropdowns */
+select.fs-native{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important}
+.fs{position:relative;width:100%}
+.fs-btn{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;border:1.5px solid #e2d3c4;border-radius:14px;background:#fff;font:500 15px "DM Sans",system-ui,sans-serif;color:#17131c;cursor:pointer;text-align:left;transition:border-color .2s,box-shadow .2s}
+.fs-btn:hover{border-color:#d8c8b8}
+.fs.open .fs-btn,.fs-btn:focus-visible{outline:none;border-color:#d6409f;box-shadow:0 0 0 4px #d6409f22}
+.fs-btn .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-btn svg{width:18px;height:18px;flex:none;color:#6a6274;transition:transform .25s}
+.fs.open .fs-btn svg{transform:rotate(180deg);color:#d6409f}
+.fs-list{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:60;background:#fff;border-radius:18px;box-shadow:0 24px 50px #17131c26,0 0 0 1px #17131c0d;padding:6px;margin:0;list-style:none;max-height:280px;overflow:auto;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top;pointer-events:none;transition:opacity .16s,transform .16s}
+.fs.up .fs-list{top:auto;bottom:calc(100% + 8px);transform-origin:bottom}
+.fs.open .fs-list{opacity:1;transform:none;pointer-events:auto}
+.fs-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;cursor:pointer;font:500 14.5px "DM Sans",system-ui,sans-serif;color:#17131c}
+.fs-list li:hover,.fs-list li.act{background:#fbeee2}
+.fs-list li.sel{background:#fde0f4;color:#bb3089;font-weight:700}
+.fs-list li.sel::after{content:"";margin-left:auto;width:12px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg) translateY(-2px)}
+.fs-list li .dot{width:9px;height:9px;border-radius:50%;flex:none;background:#f5c451;box-shadow:inset 0 0 0 1px #17131c22}
+.fs-list li:nth-child(4n+2) .dot{background:#f7a9e2}.fs-list li:nth-child(4n+3) .dot{background:#d4eef9}.fs-list li:nth-child(4n+4) .dot{background:#d4eef9}
+#modal .fs-list{max-height:190px}
+@media(max-width:600px){.fs-btn{min-height:48px;font-size:16px}.fs-list li{padding:13px 12px;font-size:15.5px}}
+</style>
+<script>
+(()=>{const chev='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 8l5 5 5-5"/></svg>';
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function close(except){document.querySelectorAll('.fs.open').forEach(f=>{if(f!==except)f.classList.remove('open')})}
+function enhance(sel){if(sel._fs)return;sel.classList.add('fs-native');sel.tabIndex=-1;
+ const w=document.createElement('div');w.className='fs';w.innerHTML=`<button type="button" class="fs-btn" aria-haspopup="listbox" aria-expanded="false"><span class="tx"></span>${chev}</button><ul class="fs-list" role="listbox"></ul>`;sel.after(w);
+ const btn=w.firstChild,ul=w.lastChild;if(sel.id){const l=document.querySelector(`label[for="${sel.id}"]`);if(l)l.htmlFor='';btn.setAttribute('aria-label',(l&&l.textContent)||sel.getAttribute('aria-label')||'Choose')}
+ const sync=()=>{const o=sel.options[sel.selectedIndex];btn.querySelector('.tx').textContent=o?o.text:'';ul.innerHTML=[...sel.options].map((o,i)=>`<li role="option" data-i="${i}" class="${i===sel.selectedIndex?'sel':''}" aria-selected="${i===sel.selectedIndex}"><span class="dot"></span>${E(o.text)}</li>`).join('')};
+ sel._fs=sync;sync();
+ const choose=i=>{if(i<0||i>=sel.options.length)return;sel.selectedIndex=i;sync();sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))};
+ btn.onclick=e=>{e.stopPropagation();const o=!w.classList.contains('open');close(w);if(o){const r=btn.getBoundingClientRect();w.classList.toggle('up',innerHeight-r.bottom<300&&r.top>320);sync()}w.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)};
+ ul.onclick=e=>{e.stopPropagation();const li=e.target.closest('li');if(!li)return;choose(+li.dataset.i);w.classList.remove('open');btn.focus()};
+ btn.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();choose(sel.selectedIndex+(e.key==='ArrowDown'?1:-1))}else if(e.key==='Escape')w.classList.remove('open')};
+ sel.addEventListener('change',sync);
+ new MutationObserver(sync).observe(sel,{childList:true,subtree:true,attributes:true})}
+const scan=()=>document.querySelectorAll('select:not(.fs-native)').forEach(enhance);
+document.addEventListener('click',()=>close());
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+/* keep custom dropdowns in step when code sets .value directly */
+const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');Object.defineProperty(HTMLSelectElement.prototype,'value',{get(){return d.get.call(this)},set(v){d.set.call(this,v);this._fs&&this._fs()}});
+})();
+</script>
+</body>
+</html>
